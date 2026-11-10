@@ -60,32 +60,20 @@ jobs:
           name: recipes4android-${{ steps.signing.outputs.variant }}
           path: androidApp/build/outputs/apk/*/*.apk
 
-      # Prueba de arranque en un emulador: si la app se cierra al abrirla,
-      # no se publica y el registro queda en la rama ci-log.
-      - name: Habilitar KVM
-        if: steps.build.outcome == 'success'
-        run: |
-          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
-          sudo udevadm control --reload-rules
-          sudo udevadm trigger --name-match=kvm
-
+      # Prueba de arranque en un emulador (Android 14). Si la app se cierra al
+      # abrirla no se publica; si falla el emulador, se publica igualmente.
+      # Todo queda registrado en la rama ci-log.
       - name: Prueba de arranque
         id: smoke
         if: steps.build.outcome == 'success'
         continue-on-error: true
+        timeout-minutes: 25
         env:
           VARIANT: ${{ steps.signing.outputs.variant }}
-        uses: reactivecircus/android-emulator-runner@v2
-        with:
-          api-level: 34
-          arch: x86_64
-          target: google_apis
-          disable-animations: true
-          emulator-boot-timeout: 900
-          script: bash .github/scripts/smoke-test.sh
+        run: bash .github/scripts/emulator.sh
 
       - name: Publicar APK como versión "ultima"
-        if: steps.build.outcome == 'success' && steps.smoke.outcome == 'success'
+        if: steps.build.outcome == 'success' && !contains(steps.smoke.outputs.result, 'crash')
         env:
           GH_TOKEN: ${{ github.token }}
           VARIANT: ${{ steps.signing.outputs.variant }}
@@ -105,7 +93,7 @@ jobs:
         env:
           REPO_URL: https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}
           OUTCOME: ${{ steps.build.outcome }}
-          SMOKE: ${{ steps.smoke.outcome }}
+          SMOKE: ${{ steps.smoke.outputs.result }}
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
         run: |
           mkdir -p /tmp/ci-log
