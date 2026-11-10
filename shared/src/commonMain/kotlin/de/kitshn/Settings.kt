@@ -14,8 +14,6 @@ import com.russhwolf.settings.coroutines.getStringOrNullFlow
 import com.russhwolf.settings.observable.makeObservable
 import de.kitshn.api.tandoor.TandoorCredentials
 import de.kitshn.api.tandoor.TandoorTimeoutSettings
-import de.kitshn.api.tandoor.model.shopping.TandoorShoppingList
-import de.kitshn.api.tandoor.model.shopping.TandoorSupermarket
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 import kotlin.time.Clock
@@ -116,13 +114,6 @@ class SettingsViewModel : ViewModel() {
      * One-time migration from old plaintext SharedPreferences to encrypted storage.
      * Safe to call multiple times — no-ops if old key is absent.
      */
-    fun migrateCredentialsIfNeeded() {
-        val oldJson = settings.getStringOrNull(KEY_SETTINGS_TANDOOR_CREDENTIALS) ?: return
-        val oldCredentials = json.maybeDecodeFromString<TandoorCredentials>(oldJson) ?: return
-        secureStore.saveCredentials(oldCredentials.copy(password = ""))
-        settings.remove(KEY_SETTINGS_TANDOOR_CREDENTIALS)
-    }
-
     // timeouts
     val getTandoorTimeoutSettings: Flow<TandoorTimeoutSettings> = obs.getStringFlow(
         KEY_SETTINGS_TANDOOR_TIMEOUT_SETTINGS, "{}"
@@ -253,17 +244,4 @@ class SettingsViewModel : ViewModel() {
 
     fun setShoppingItemDoubleClickCheck(allow: Boolean) =
         obs.putBoolean(KEY_SETTINGS_BEHAVIOR_SHOPPING_ITEM_DOUBLE_CLICK_CHECK, allow)
-
-    // shopping
-    fun setShoppingGroupBy(groupBy: String) =
-        obs.putString(KEY_SETTINGS_SHOPPING_GROUP_BY, groupBy)
-
-    fun setShoppingSupermarket(supermarket: TandoorSupermarket?) =
-        if(supermarket == null)
-            obs.remove(KEY_SETTINGS_SHOPPING_SUPERMARKET)
-        else
-            obs.putString(KEY_SETTINGS_SHOPPING_SUPERMARKET, json.encodeToString(supermarket))
-
-    fun setShoppingLists(shoppingLists: List<TandoorShoppingList>) =
-        obs.putString(KEY_SETTINGS_SHOPPING_LISTS, json.encodeToString(shoppingLists))
 }

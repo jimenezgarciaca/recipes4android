@@ -18,12 +18,9 @@ import de.kitshn.ui.route.alerts.RouteAlertOutdatedV1Instance
 import de.kitshn.ui.route.main.RouteMain
 import de.kitshn.ui.route.onboarding.RouteOnboarding
 import de.kitshn.ui.route.onboarding.RouteOnboardingSignIn
-import de.kitshn.ui.route.onboarding.RouteOnboardingSignInBrowser
 import de.kitshn.ui.route.onboarding.RouteOnboardingWelcome
-import de.kitshn.ui.route.recipe.RouteRecipePublic
 import de.kitshn.ui.route.recipe.RouteRecipeView
 import de.kitshn.ui.route.recipe.cook.RouteRecipeCook
-import de.kitshn.ui.route.shopping.RouteShoppingMode
 import kotlin.jvm.JvmSuppressWildcards
 
 val routes = listOf(
@@ -46,28 +43,10 @@ val routes = listOf(
         "recipe/{recipeId}/view",
         Animation.SLIDE_VERTICAL
     ) { RouteRecipeView(p = it) },
-    Route(
-        "recipe/{recipeId}/public/{shareToken}",
-        Animation.SLIDE_HORIZONTAL
-    ) { RouteRecipePublic(p = it) },
-
-    Route(
-        "shopping/shoppingMode",
-        Animation.SLIDE_VERTICAL
-    ) { RouteShoppingMode(p = it) },
 
     Route("onboarding", Animation.SLIDE_HORIZONTAL) { RouteOnboarding(p = it) },
     Route("onboarding/signIn", Animation.SLIDE_HORIZONTAL) { RouteOnboardingSignIn(p = it) },
-    Route(
-        "onboarding/signIn/browser/{instanceUrl}",
-        Animation.SLIDE_HORIZONTAL
-    ) { RouteOnboardingSignInBrowser(p = it) },
-    Route("onboarding/welcome", Animation.SLIDE_HORIZONTAL) { RouteOnboardingWelcome(p = it) },
-
-    Route(
-        "iOS/manageSubscription",
-        Animation.SLIDE_HORIZONTAL
-    ) { it.vm.manageIosSubscriptionView(it) }
+    Route("onboarding/welcome", Animation.SLIDE_HORIZONTAL) { RouteOnboardingWelcome(p = it) }
 )
 
 data class Route(

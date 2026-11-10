@@ -1,2 +1,0 @@
-- fix(build.gradle): removed minifying
-- fix(mealplan): mealplanType color may now be undefined

@@ -6,7 +6,6 @@ import de.kitshn.api.tandoor.getObject
 import de.kitshn.api.tandoor.model.TandoorPagedResponse
 import de.kitshn.api.tandoor.model.recipe.TandoorRecipe
 import de.kitshn.api.tandoor.model.recipe.TandoorRecipeOverview
-import de.kitshn.api.tandoor.postObject
 import de.kitshn.toTFString
 import kitshn.shared.generated.resources.Res
 import kitshn.shared.generated.resources.common_name
@@ -17,10 +16,6 @@ import kitshn.shared.generated.resources.recipe_sorting_last_cooked
 import kitshn.shared.generated.resources.recipe_sorting_last_viewed
 import kitshn.shared.generated.resources.recipe_sorting_relevance
 import kotlinx.serialization.Serializable
-import kotlinx.serialization.json.JsonObject
-import kotlinx.serialization.json.JsonPrimitive
-import kotlinx.serialization.json.buildJsonArray
-import kotlinx.serialization.json.buildJsonObject
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 
@@ -99,26 +94,6 @@ data class TandoorRecipeQueryParameters(
 )
 
 class TandoorRecipeRoute(client: TandoorClient) : TandoorBaseRoute(client) {
-
-    suspend fun create(data: JsonObject? = null): TandoorRecipe {
-        val mData = data ?: buildJsonObject {
-            put("name", JsonPrimitive("New recipe"))
-            put(
-                "description",
-                JsonPrimitive("This recipe is currently being created within the kitshn app.")
-            )
-            put("steps", buildJsonArray { })
-            put("internal", JsonPrimitive(true))
-        }
-
-        val recipe = TandoorRecipe.parse(
-            this.client,
-            client.postObject("/recipe/", mData).toString()
-        )
-
-        client.container.recipe[recipe.id] = recipe
-        return recipe
-    }
 
     suspend fun retrieve(
         id: Int,

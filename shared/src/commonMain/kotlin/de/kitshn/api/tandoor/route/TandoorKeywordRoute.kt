@@ -4,11 +4,8 @@ import de.kitshn.api.tandoor.TandoorClient
 import de.kitshn.api.tandoor.getObject
 import de.kitshn.api.tandoor.model.TandoorKeyword
 import de.kitshn.api.tandoor.model.TandoorPagedResponse
-import de.kitshn.api.tandoor.postObject
 import de.kitshn.json
 import kotlinx.serialization.Serializable
-import kotlinx.serialization.json.JsonPrimitive
-import kotlinx.serialization.json.buildJsonObject
 
 private const val PATH = "keyword/"
 
@@ -21,20 +18,6 @@ data class TandoorKeywordRouteListResponse(
 )
 
 class TandoorKeywordRoute(client: TandoorClient) : TandoorBaseRoute(client) {
-
-    suspend fun create(name: String, description: String): TandoorKeyword {
-        val data = buildJsonObject {
-            put("name", JsonPrimitive(name))
-            put("description", JsonPrimitive(description))
-        }
-
-        val response = json.decodeFromString<TandoorKeyword>(
-            client.postObject("/${PATH}", data).toString()
-        )
-
-        cache(response)
-        return response
-    }
 
     suspend fun list(
         query: String? = null,

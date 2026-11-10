@@ -1,14 +1,10 @@
 package de.kitshn.crash
 
 import androidx.compose.runtime.Composable
-import org.acra.ACRA
-import org.acra.ktx.sendWithAcra
 
+/**
+ * Sin envío de informes de fallo: la app no transmite datos a terceros.
+ * Al devolver null, la interfaz oculta los botones de "enviar informe".
+ */
 @Composable
-actual fun crashReportHandler(): ((error: Throwable?) -> Unit)? = {
-    if(it == null) {
-        ACRA.errorReporter.handleException(null)
-    } else {
-        it.sendWithAcra()
-    }
-}
+actual fun crashReportHandler(): ((error: Throwable?) -> Unit)? = null

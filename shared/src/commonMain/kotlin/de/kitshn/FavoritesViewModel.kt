@@ -95,6 +95,19 @@ class FavoritesViewModel : ViewModel() {
         }
     }
 
+    /**
+     * Devuelve el libro de favoritas con sus entradas recargadas desde el servidor,
+     * para reflejar cambios hechos desde otros dispositivos.
+     */
+    suspend fun refreshFavoritesRecipeBook(): TandoorRecipeBook? {
+        val book = getFavoritesRecipeBook() ?: return null
+        try {
+            book.listAllEntries()
+        } catch(_: TandoorRequestsError) {
+        }
+        return book
+    }
+
     fun getFavoritesRecipeBookIdSync(): Int {
         return _favoritesBookId ?: -1
     }

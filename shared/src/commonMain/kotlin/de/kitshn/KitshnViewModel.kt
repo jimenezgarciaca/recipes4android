@@ -2,7 +2,6 @@
 
 package de.kitshn
 
-import androidx.compose.runtime.Composable
 import androidx.compose.runtime.snapshotFlow
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -11,28 +10,14 @@ import co.touchlab.kermit.Logger
 import de.kitshn.api.tandoor.TandoorClient
 import de.kitshn.api.tandoor.TandoorCredentials
 import de.kitshn.api.tandoor.TandoorRequestsError
-import de.kitshn.repo.FoodRepo
-import de.kitshn.repo.ShoppingListRepo
-import de.kitshn.repo.ShoppingRepo
-import de.kitshn.repo.SupermarketCategoryRepo
-import de.kitshn.repo.SupermarketRepo
-import de.kitshn.repo.SyncableRepo
-import de.kitshn.repo.UnitRepo
 import de.kitshn.session.TandoorSession
-import de.kitshn.ui.route.RouteParameters
 import de.kitshn.ui.route.main.clearRememberAlternateNavController
 import de.kitshn.ui.state.clearForeverRememberMutableStateList
 import de.kitshn.ui.state.clearForeverRememberNotSavable
 import io.ktor.http.HttpStatusCode
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.IO
-import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
-import kotlinx.coroutines.flow.drop
-import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlin.time.Clock
@@ -51,16 +36,8 @@ data class KitshnViewModelArgs(
 )
 
 class KitshnViewModel(
-    val db: AppDatabase,
     val settings: SettingsViewModel,
     private val session: TandoorSession,
-    val unitRepo: UnitRepo,
-    val supermarketCategoryRepo: SupermarketCategoryRepo,
-    val foodRepo: FoodRepo,
-    val shoppingRepo: ShoppingRepo,
-    val shoppingListRepo: ShoppingListRepo,
-    val supermarketRepo: SupermarketRepo,
-    private val applicationScope: CoroutineScope,
 
     val onBeforeCredentialsCheck: (credentials: TandoorCredentials?) -> Boolean = { false },
     val onLaunched: () -> Unit = { }
@@ -80,8 +57,6 @@ class KitshnViewModel(
     val favorites = FavoritesViewModel()
 
     val uiState = UiStateModel()
-
-    lateinit var manageIosSubscriptionView: @Composable (p: RouteParameters) -> Unit
 
     fun searchKeyword(id: Int) {
         viewModelScope.launch {
@@ -114,14 +89,9 @@ class KitshnViewModel(
         initTime = Clock.System.now()
             .toEpochMilliseconds()
 
-        startPeriodicSync()
-        observeColdStartOffline()
-
         viewModelScope.launch {
             if(settings.getFirstRunTime.first() == -1L)
                 settings.setFirstRunTime()
-
-            settings.migrateCredentialsIfNeeded()
 
             val credentials = session.loadPersistedCredentials()
             if(onBeforeCredentialsCheck(credentials)) return@launch
@@ -202,95 +172,6 @@ class KitshnViewModel(
         }
     }
 
-    private fun observeColdStartOffline() {
-        viewModelScope.launch {
-            isOnline.drop(1).collect { online ->
-                if (online) return@collect
-                if ((Clock.System.now().toEpochMilliseconds() - initTime) >= 8000) return@collect
-                if (navHostController?.currentDestination?.route != "main") return@collect
-                if (mainSubNavHostController?.currentDestination?.route != "home") return@collect
-                mainSubNavHostController?.navigate("shopping")
-            }
-        }
-    }
-
-    fun sync() {
-        if (tandoorClient == null) return
-        viewModelScope.launch(Dispatchers.IO) {
-            coroutineScope {
-                launch { shoppingRepo.sync() }
-                launch { shoppingListRepo.sync() }
-                launch { unitRepo.sync() }
-                launch { supermarketCategoryRepo.sync() }
-                launch { supermarketRepo.sync() }
-                launch { foodRepo.sync() }
-            }
-        }
-    }
-
-    private val syncableRepos: List<SyncableRepo>
-        get() = listOf(
-            shoppingRepo,
-            shoppingListRepo,
-            unitRepo,
-            supermarketCategoryRepo,
-            supermarketRepo,
-            foodRepo,
-        )
-
-    fun resetLocalDatabase() {
-        applicationScope.launch {
-            db.wipeAllData()
-            syncableRepos.forEach { it.resetLocalState() }
-            sync()
-            reconcile()
-        }
-    }
-
-    fun deleteLocalDatabase() {
-        db.closeAndDelete()
-    }
-
-    private var periodicSyncStarted = false
-
-    // TODO: this should be refactored to somewhere else
-    fun startPeriodicSync() {
-        if (periodicSyncStarted) return
-        periodicSyncStarted = true
-
-        syncableRepos.forEach { repo ->
-            val interval = repo.periodicInterval ?: return@forEach
-            viewModelScope.launch(Dispatchers.IO) {
-                while (true) {
-                    delay(interval)
-                    if (uiState.isInForeground && tandoorClient != null) repo.sync()
-                }
-            }
-        }
-
-        viewModelScope.launch {
-            snapshotFlow { uiState.isInForeground }
-                .drop(1)
-                .filter { it }
-                .collect { sync() }
-        }
-    }
-
-    // Fuller pull on top of frequent deltas — refreshes stale data and catches remote
-    // deletions (which deltas can't surface, since the API has no tombstones).
-    fun reconcile() {
-        if (tandoorClient == null) return
-        viewModelScope.launch(Dispatchers.IO) {
-            coroutineScope {
-                launch { unitRepo.reconcile() }
-                launch { supermarketCategoryRepo.reconcile() }
-                launch { foodRepo.reconcile() }
-                launch { shoppingListRepo.reconcile() }
-                launch { supermarketRepo.reconcile() }
-            }
-        }
-    }
-
     fun signIn(client: TandoorClient, credentials: TandoorCredentials) {
         session.signIn(client, credentials)
 
@@ -307,11 +188,6 @@ class KitshnViewModel(
     fun signOut() {
         settings.setOnboardingCompleted(false)
         session.signOut()
-        // Runs on the application scope so the teardown completes even if the
-        // VM's own scope is cancelled by navigation away from the host screen.
-        applicationScope.launch {
-            db.closeAndDelete()
-        }
     }
 
 }

@@ -10,7 +10,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.grid.GridCells
-import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -51,7 +50,6 @@ import de.kitshn.ui.component.model.recipe.HorizontalRecipeCardLink
 import de.kitshn.ui.component.model.recipe.RecipeCard
 import de.kitshn.ui.modifier.loadingPlaceHolder
 import de.kitshn.ui.route.RouteParameters
-import de.kitshn.ui.selectionMode.SelectionModeState
 import de.kitshn.ui.state.ErrorLoadingSuccessState
 import de.kitshn.ui.state.foreverRememberMutableStateList
 import de.kitshn.ui.state.foreverRememberNotSavable
@@ -60,14 +58,11 @@ import de.kitshn.ui.theme.Typography
 import de.kitshn.ui.theme.playfairDisplay
 import de.kitshn.ui.component.search.RECIPE_SEARCH_PAGING_SIZE
 import de.kitshn.ui.component.search.RecipeSearchState
-import de.kitshn.ui.view.recipe.details.RecipeServingsAmountSaveMap
 import kitshn.shared.generated.resources.Res
 import kitshn.shared.generated.resources.lorem_ipsum_medium
 import kitshn.shared.generated.resources.lorem_ipsum_title
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
 import org.jetbrains.compose.resources.stringResource
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -76,7 +71,6 @@ fun HomeTraditionalLayout(
     p: RouteParameters,
 
     searchBarScrollBehavior: SearchBarScrollBehavior,
-    selectionModeState: SelectionModeState<Int>,
     homeSearchState: RecipeSearchState,
 
     onIsScrollingUpChanged: (isScrollingUp: Boolean) -> Unit,
@@ -200,9 +194,6 @@ fun HomeTraditionalLayout(
     val isScrollingUp = gridState.isScrollingUp()
     LaunchedEffect(isScrollingUp) { onIsScrollingUpChanged(isScrollingUp) }
 
-    val enableMealPlanPromotion by p.vm.settings.getEnableMealPlanPromotion.collectAsState(initial = true)
-    val promoteTomorrowsMealPlan by p.vm.settings.getPromoteTomorrowsMealPlan.collectAsState(initial = false)
-
     val enableCompactHomeScreen by p.vm.settings.getEnableCompactHomeScreen.collectAsState(initial = false)
 
     wrap { pv, _, background, onSelect ->
@@ -234,31 +225,6 @@ fun HomeTraditionalLayout(
                     verticalArrangement = Arrangement.spacedBy(8.dp),
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
-                    item(
-                        span = {
-                            GridItemSpan(maxCurrentLineSpan)
-                        }
-                    ) {
-                        if(enableMealPlanPromotion) p.vm.tandoorClient?.let {
-                            Spacer(Modifier.height(16.dp))
-
-                            RouteMainSubrouteHomeMealPlanPromotionSection(
-                                client = it,
-                                titlePadding = PaddingValues(),
-                                contentPadding = PaddingValues(top = 16.dp),
-                                loadingState = pageLoadingState,
-                                day = if(promoteTomorrowsMealPlan) {
-                                    MealPlanPromotionSectionDay.TOMORROW
-                                } else {
-                                    MealPlanPromotionSectionDay.TODAY
-                                }
-                            ) { recipeOverview, servings ->
-                                RecipeServingsAmountSaveMap[recipeOverview.id] = servings
-                                onSelect(recipeOverview.id.toString())
-                            }
-                        }
-                    }
-
                     if(resultIds.size == 0 && pageLoadingState != ErrorLoadingSuccessState.SUCCESS) {
                         items(20) {
                             when(enableCompactHomeScreen) {
@@ -334,7 +300,6 @@ fun HomeTraditionalLayout(
                                 true -> {
                                     HorizontalRecipeCardLink(
                                         recipeOverview = recipeOverview,
-                                        selectionState = selectionModeState,
                                         defaultColors = ListItemDefaults.colors(
                                             containerColor = CardDefaults.cardColors().containerColor
                                         )
@@ -349,7 +314,6 @@ fun HomeTraditionalLayout(
                                         fillChipRow = true,
                                         recipeOverview = recipeOverview,
                                         loadingState = pageLoadingState,
-                                        selectionState = selectionModeState,
                                         onClickKeyword = {
                                             coroutineScope.launch {
                                                 homeSearchState.openWithKeyword(

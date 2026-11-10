@@ -1,6 +1,0 @@
-This release mostly includes big fixes, especially for social media and AI import.
-
-1. Increased timeout values for multipart requests (e.g. AI import) (#301).
-2. Fixed issue where AI / social media import fails, when there is no servings value given (#295). 
-3. Fixed issue where post content couldn't be fetched from instagram posts (#302).
-4. Fixed issue where recipe books wouldn't show some recipes when exceeding 50 recipes (#297).

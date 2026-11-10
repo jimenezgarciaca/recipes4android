@@ -56,7 +56,6 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.InputChip
 import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
@@ -141,7 +140,6 @@ import kitshn.shared.generated.resources.onboarding_sign_in_hint_credentials_req
 import kitshn.shared.generated.resources.onboarding_sign_in_mtls_required_dialog_description
 import kitshn.shared.generated.resources.onboarding_sign_in_mtls_required_dialog_title
 import kitshn.shared.generated.resources.onboarding_sign_in_title
-import kitshn.shared.generated.resources.onboarding_sign_in_using_web_browser
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.job
 import kotlinx.coroutines.launch
@@ -165,8 +163,8 @@ fun RouteOnboardingSignIn(
     val coroutineScope = rememberCoroutineScope()
     val certificateSelector = rememberClientCertificateSelector()
 
-    var instanceUrlValue by rememberSaveable { mutableStateOf("https://app.tandoor.dev") }
-    var instanceUrlDisplayValue by rememberSaveable { mutableStateOf("https://app.tandoor.dev") }
+    var instanceUrlValue by rememberSaveable { mutableStateOf("https://") }
+    var instanceUrlDisplayValue by rememberSaveable { mutableStateOf("https://") }
     var instanceUrlState by rememberSaveable { mutableStateOf(ErrorLoadingSuccessState.SUCCESS) }
     var instanceUrlV1Error by rememberSaveable { mutableStateOf(false) }
     var instanceUrlRequiresClientCert by rememberSaveable { mutableStateOf(false) }
@@ -677,31 +675,6 @@ fun RouteOnboardingSignIn(
                         }
                     )
 
-                    HorizontalDividerWithLabel(text = stringResource(Res.string.common_or_upper))
-
-                    OutlinedButton(
-                        onClick = {
-                            p.vm.navHostController?.navigate(
-                                "onboarding/signIn/browser/${
-                                    kotlin.io.encoding.Base64.encode(
-                                        instanceUrlValue.encodeToByteArray()
-                                    )
-                                }"
-                            )
-                        },
-                        Modifier
-                            .padding(16.dp)
-                            .align(Alignment.CenterHorizontally)
-                    ) {
-                        Icon(
-                            Icons.Rounded.Web,
-                            stringResource(Res.string.onboarding_sign_in_using_web_browser)
-                        )
-
-                        Spacer(Modifier.width(8.dp))
-
-                        Text(text = stringResource(Res.string.onboarding_sign_in_using_web_browser))
-                    }
                 }
             }
         }

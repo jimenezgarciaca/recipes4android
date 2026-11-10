@@ -6,6 +6,5 @@ import kotlinx.serialization.Serializable
 @Serializable
 data class TandoorUserPreference(
     val user: TandoorUser,
-    val default_unit: String? = null,
-    val default_meal_type: TandoorMealType? = null
+    val default_unit: String? = null
 )

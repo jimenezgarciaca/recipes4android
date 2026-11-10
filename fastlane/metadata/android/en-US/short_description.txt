@@ -1,1 +1,0 @@
-An unofficial client for the self-hosted Tandoor recipe management software.

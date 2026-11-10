@@ -1,1 +1,0 @@
-This is a small release fixing compatibility with Tandoor v2.4.

@@ -1,7 +1,0 @@
-These are the highlights of kitshn v2:
-
-1. Compatibility with Tandoor v2 (#95)
-2. Overhauled design using Material 3 Expressive (#204)
-3. New features and improved usability:
-    - New Social Media Import function which can import posts from Instagram and TikTok.
-    - ...

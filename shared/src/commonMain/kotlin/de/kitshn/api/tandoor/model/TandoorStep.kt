@@ -11,11 +11,8 @@ import coil3.request.ImageRequest
 import coil3.request.crossfade
 import de.kitshn.api.tandoor.TandoorClient
 import de.kitshn.api.tandoor.TandoorRequestsError
-import de.kitshn.api.tandoor.delete
 import de.kitshn.api.tandoor.model.recipe.TandoorRecipe
 import de.kitshn.api.tandoor.model.recipe.TandoorStepRecipeData
-import de.kitshn.api.tandoor.patchObject
-import de.kitshn.api.tandoor.putObject
 import de.kitshn.formatAmount
 import de.kitshn.json
 import kotlinx.serialization.SerialName
@@ -23,8 +20,6 @@ import kotlinx.serialization.Serializable
 import kotlinx.serialization.Transient
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
-import kotlinx.serialization.json.JsonPrimitive
-import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.decodeFromJsonElement
 import kotlinx.serialization.json.int
 import kotlinx.serialization.json.jsonObject
@@ -76,54 +71,6 @@ class TandoorStep(
                 .crossfade(true)
                 .build()
         }
-    }
-
-    suspend fun partialUpdate(
-        name: String? = null,
-        instruction: String? = null,
-        instructions_markdown: String? = null,
-        order: Int? = null,
-        time: Int? = null,
-        ingredientsRaw: JsonArray? = null,
-        step_recipe: Int? = null,
-        show_ingredients_table: Boolean? = null
-    ) {
-        if(this.client == null) return
-
-        val data = buildJsonObject {
-            if(name != null) put("name", JsonPrimitive(name))
-            if(instruction != null) put("instruction", JsonPrimitive(instruction))
-            if(instructions_markdown != null) put(
-                "instructions_markdown",
-                JsonPrimitive(instructions_markdown)
-            )
-            if(order != null) put("order", JsonPrimitive(order))
-            if(time != null) put("time", JsonPrimitive(time))
-            if(ingredientsRaw != null) put("ingredients", ingredientsRaw)
-            if(step_recipe != null) put("step_recipe", JsonPrimitive(step_recipe))
-            if(show_ingredients_table != null) put(
-                "show_ingredients_table",
-                JsonPrimitive(show_ingredients_table)
-            )
-        }
-
-        client!!.patchObject("/step/${id}/", data)
-    }
-
-    suspend fun updateRaw(
-        obj: JsonObject
-    ): TandoorStep {
-        return json.decodeFromJsonElement<TandoorStep>(client!!.putObject("/step/${id}/", obj))
-            .also {
-                it.client = client
-            }
-    }
-
-    suspend fun delete() {
-        if(client == null) return
-
-        client!!.delete("/step/${id}/")
-        this._destroyed = true
     }
 
     fun getRawIngredientById(id: Int): JsonObject? {

@@ -1,3 +1,0 @@
-1. Hide ingredients list when recipe has only one step.
-2. Replacing servings text in import when it is smaller than 6 characters.
-3. Checked compatibility with Tandoor version 2.3.3 to version 2.3.6.

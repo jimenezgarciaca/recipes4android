@@ -98,7 +98,7 @@
     <string name="action_create_meal_type">New meal type</string>
     <string name="action_edit_meal_type">Edit meal type</string>
 
-    <string name="app_name">kitshn</string>
+    <string name="app_name">Recipes4Android</string>
 
     <string name="beta_dialog_title">kitshn Beta</string>
     <string name="beta_dialog_description">Thank you for trying out the kitshn Beta. This version might still contain compatibility issues. You can report bugs and errors using any of the contact options listed at » Settings / About «.\n\nHave fun while cooking with kitshn! 😄</string>
@@ -322,7 +322,7 @@
     <string name="navigation_settings">Settings</string>
     <string name="navigation_shopping">Shopping</string>
 
-    <string name="onboarding_introduction">Welcome to kitshn (for Tandoor). Please log in to your Tandoor instance to continue.</string>
+    <string name="onboarding_introduction">Browse the recipes on your Tandoor server. Sign in to continue.</string>
     <string name="onboarding_sign_in_custom_header_duplicate">Header field already used</string>
     <string name="onboarding_sign_in_error_instance_not_reachable">The specified instance URL cannot be reached.</string>
     <string name="onboarding_sign_in_error_instance_not_reachable_local_network_hint">Enable » Local Network « permission for kitshn in system settings when connecting to a local server.</string>
@@ -332,7 +332,7 @@
     <string name="onboarding_sign_in_ios_social_login_unsupported">This app does not support Social Login. Please generate an API-Token or use username/password authentication.</string>
     <string name="onboarding_sign_in_title">Log in to Tandoor</string>
     <string name="onboarding_sign_in_using_web_browser">Log in using web browser</string>
-    <string name="onboarding_welcome">Have fun cooking with kitshn. For bugs, feedback, and feature ideas, please check the » About « page in the settings for contact options.</string>
+    <string name="onboarding_welcome">Search your recipes and save your favorites. The screen stays on while a recipe is open.</string>
 
     <string name="permissions_camera_alert">Please allow kitshn to access your camera to use this feature.</string>
 
@@ -544,4 +544,7 @@
         <item>at least</item>
         <item>up to</item>
     </string-array>
+    <string name="navigation_recipes">Recipes</string>
+    <string name="about_based_on_label">Based on kitshn</string>
+    <string name="about_based_on_description">Independent fork of kitshn (GPL-3.0) by aimok04 and contributors</string>
 </resources>

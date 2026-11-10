@@ -1,7 +1,0 @@
-BETA: This beta introduces compatibility with Tandoor v2. This version is not compatible with servers running Tandoor v1.
-
-    1. Added activity card and bottom sheet to recipe details view (#194).
-    2. Added auto ingredient sorting when importing recipes (#186).
-    3. Added option to add a comment when creating a cook log.
-    4. Added merging ingredients with shared food, unit and note in recipe details view (#217).
-    5. Checked compatibility with Tandoor version 2.0.0-beta-(2,3,4,5)

@@ -3,14 +3,11 @@ package de.kitshn
 import de.kitshn.api.tandoor.TandoorCredentials
 import kotlinx.coroutines.flow.Flow
 
-const val CREDENTIALS_STORE_NAME = "kitshn_credentials"
+const val CREDENTIALS_STORE_NAME = "recipes4android_credentials"
 
 /**
- * Platform-specific encrypted credential storage.
- *
- * Android: EncryptedSharedPreferences (AES-256-GCM, key in Android Keystore)
- * iOS: Keychain
- * JVM: AES-encrypted file with key in Java KeyStore
+ * Almacén cifrado de credenciales. En Android: AES-256-GCM con la clave
+ * generada y custodiada por el Android Keystore.
  */
 expect class SecureCredentialStore() {
     fun getCredentials(): Flow<TandoorCredentials?>

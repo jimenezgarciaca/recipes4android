@@ -4,13 +4,11 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateListOf
-import androidx.compose.runtime.mutableStateMapOf
 import coil3.request.ImageRequest
 import de.kitshn.api.tandoor.TandoorClient
 import de.kitshn.api.tandoor.delete
 import de.kitshn.api.tandoor.model.TandoorPagedResponse
 import de.kitshn.api.tandoor.model.recipe.TandoorRecipeOverview
-import de.kitshn.api.tandoor.patchObject
 import de.kitshn.api.tandoor.postObject
 import de.kitshn.api.tandoor.route.TandoorRecipeQueryParameters
 import de.kitshn.api.tandoor.route.TandoorUser
@@ -20,7 +18,6 @@ import kotlinx.serialization.Serializable
 import kotlinx.serialization.Transient
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.buildJsonObject
-import kotlinx.serialization.json.encodeToJsonElement
 
 @Serializable
 class TandoorRecipeBook(
@@ -73,27 +70,6 @@ class TandoorRecipeBook(
         filterEntries.addAll(recipes.results)
 
         return recipes
-    }
-
-    suspend fun delete(): String {
-        client?.container?.recipeBook?.remove(id)
-        return client?.delete("/recipe-book/${id}/")?.status?.value?.toString() ?: "unknown"
-    }
-
-    suspend fun partialUpdate(
-        name: String? = null,
-        description: String? = null,
-        shared: List<TandoorUser>? = null
-    ) {
-        if(this.client == null) return
-
-        val data = buildJsonObject {
-            if(name != null) put("name", JsonPrimitive(name))
-            if(description != null) put("description", JsonPrimitive(description))
-            if(shared != null) put("shared", json.encodeToJsonElement(shared))
-        }
-
-        client!!.patchObject("/recipe-book/${id}/", data)
     }
 
     suspend fun createEntry(recipeId: Int): TandoorRecipeBookEntry {

@@ -2,7 +2,6 @@ package de.kitshn.utils
 
 import android.app.Activity
 import android.security.KeyChain
-import android.security.KeyChainAliasCallback
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.platform.LocalContext

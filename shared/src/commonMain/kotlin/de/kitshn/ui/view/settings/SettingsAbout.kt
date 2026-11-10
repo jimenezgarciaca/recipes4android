@@ -8,12 +8,8 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Copyright
-import androidx.compose.material.icons.rounded.Mail
-import androidx.compose.material.icons.rounded.Report
-import androidx.compose.material.icons.rounded.Web
 import androidx.compose.material3.Badge
 import androidx.compose.material3.CenterAlignedTopAppBar
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -44,15 +40,13 @@ import de.kitshn.ui.theme.Typography
 import de.kitshn.ui.view.ViewParameters
 import kitshn.shared.BuildConfig
 import kitshn.shared.generated.resources.Res
-import kitshn.shared.generated.resources.action_open_issue
+import kitshn.shared.generated.resources.about_based_on_description
+import kitshn.shared.generated.resources.about_based_on_label
 import kitshn.shared.generated.resources.app_name
-import kitshn.shared.generated.resources.common_contact
 import kitshn.shared.generated.resources.common_version
-import kitshn.shared.generated.resources.common_website
 import kitshn.shared.generated.resources.github_mark
 import kitshn.shared.generated.resources.ic_logo_ico
 import kitshn.shared.generated.resources.settings_section_about_item_freepik
-import kitshn.shared.generated.resources.settings_section_about_item_new_issue_description
 import kitshn.shared.generated.resources.settings_section_about_label
 import org.jetbrains.compose.resources.stringResource
 import org.jetbrains.compose.resources.vectorResource
@@ -110,10 +104,10 @@ fun ViewSettingsAbout(
                 item {
                     SettingsListItem(
                         position = SettingsListItemPosition.TOP,
-                        label = { Text("Github") },
+                        label = { Text("GitHub") },
                         description = { Text(BuildConfig.ABOUT_GITHUB) },
                         icon = vectorResource(Res.drawable.github_mark),
-                        contentDescription = "Github",
+                        contentDescription = "GitHub",
                         onClick = {
                             launchWebsite(BuildConfig.ABOUT_GITHUB)
                         }
@@ -123,12 +117,12 @@ fun ViewSettingsAbout(
                 item {
                     SettingsListItem(
                         position = SettingsListItemPosition.BOTTOM,
-                        label = { Text(stringResource(Res.string.action_open_issue)) },
-                        description = { Text(stringResource(Res.string.settings_section_about_item_new_issue_description)) },
-                        icon = Icons.Rounded.Report,
-                        contentDescription = stringResource(Res.string.action_open_issue),
+                        label = { Text(stringResource(Res.string.about_based_on_label)) },
+                        description = { Text(stringResource(Res.string.about_based_on_description)) },
+                        icon = Icons.Rounded.Copyright,
+                        contentDescription = stringResource(Res.string.about_based_on_label),
                         onClick = {
-                            launchWebsite(BuildConfig.ABOUT_GITHUB_NEW_ISSUE)
+                            launchWebsite(BuildConfig.ABOUT_UPSTREAM)
                         }
                     )
                 }
@@ -136,38 +130,6 @@ fun ViewSettingsAbout(
                 item {
                     Spacer(Modifier.height(16.dp))
                 }
-
-                item {
-                    SettingsListItem(
-                        position = SettingsListItemPosition.TOP,
-                        label = { Text(stringResource(Res.string.common_website)) },
-                        description = { Text(BuildConfig.ABOUT_CONTACT_WEBSITE) },
-                        icon = Icons.Rounded.Web,
-                        contentDescription = stringResource(Res.string.common_website),
-                        onClick = {
-                            launchWebsite(BuildConfig.ABOUT_CONTACT_WEBSITE)
-                        }
-                    )
-                }
-
-                item {
-                    SettingsListItem(
-                        position = SettingsListItemPosition.BOTTOM,
-                        label = { Text(stringResource(Res.string.common_contact)) },
-                        description = { Text(BuildConfig.ABOUT_CONTACT_MAILTO) },
-                        icon = Icons.Rounded.Mail,
-                        contentDescription = stringResource(Res.string.common_contact),
-                        onClick = {
-                            uriHandler.openUri("mailto:${BuildConfig.ABOUT_CONTACT_MAILTO}")
-                        }
-                    )
-                }
-
-                item {
-                    Spacer(Modifier.height(16.dp))
-                }
-
-                platformSpecificItems()
 
                 item {
                     SettingsListItem(
@@ -234,5 +196,3 @@ fun ViewSettingsAbout(
 
     AboutLibraryBottomSheet(state = aboutLibraryBottomSheetState)
 }
-
-expect fun LazyListScope.platformSpecificItems()

@@ -11,7 +11,6 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material.icons.rounded.Tag
 import androidx.compose.material3.AlertDialog
@@ -19,7 +18,6 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SearchBarDefaults
@@ -44,7 +42,6 @@ import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.DialogProperties
-import co.touchlab.kermit.Logger
 import de.kitshn.KITSHN_KEYWORD_FLAG_PREFIX
 import de.kitshn.api.tandoor.TandoorClient
 import de.kitshn.api.tandoor.TandoorRequestStateState
@@ -53,7 +50,6 @@ import de.kitshn.api.tandoor.rememberTandoorRequestState
 import de.kitshn.handleTandoorRequestState
 import de.kitshn.reachedBottom
 import de.kitshn.removeIf
-import de.kitshn.ui.TandoorRequestErrorHandler
 import de.kitshn.ui.component.alert.FullSizeAlertPane
 import de.kitshn.ui.component.input.AlwaysDockedSearchBar
 import de.kitshn.ui.component.input.iosKeyboardWorkaround.InputFieldWithIOSKeyboardWorkaround
@@ -62,14 +58,11 @@ import de.kitshn.ui.layout.ResponsiveSideBySideLayout
 import de.kitshn.ui.modifier.fullWidthAlertDialogPadding
 import de.kitshn.ui.component.search.RECIPE_SEARCH_PAGING_SIZE
 import kitshn.shared.generated.resources.Res
-import kitshn.shared.generated.resources.action_add
 import kitshn.shared.generated.resources.action_apply
-import kitshn.shared.generated.resources.common_create_argument
 import kitshn.shared.generated.resources.search_tags
 import kitshn.shared.generated.resources.search_tags_filter
 import kitshn.shared.generated.resources.search_tags_filter_empty
 import kotlinx.coroutines.delay
-import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
@@ -325,33 +318,6 @@ fun KeywordSearchBar(
         }
     }
 
-    var showKeywordCreationItem by rememberSaveable { mutableStateOf(false) }
-    LaunchedEffect(searchResults.toList(), query) {
-        showKeywordCreationItem = if(query.length > 2) {
-            when(searchResults.size) {
-                0 -> true
-                else -> searchResults.first().name.lowercase() != query.lowercase()
-            }
-        } else {
-            false
-        }
-    }
-
-    val createKeywordRequestState = rememberTandoorRequestState()
-    fun createKeyword(name: String) = coroutineScope.launch {
-        createKeywordRequestState.wrapRequest {
-            try {
-                query = ""
-
-                client.keyword.create(name, name).let {
-                    onCheckedChange(it, it.id, true)
-                }
-            } catch(e: Exception) {
-                Logger.e("SelectMultipleKeywordsDialog.kt", e)
-            }
-        }
-    }
-
     AlwaysDockedSearchBar(
         modifier = modifier,
         colors = SearchBarDefaults.colors(
@@ -381,26 +347,6 @@ fun KeywordSearchBar(
         LazyColumn(
             state = searchLazyListState,
         ) {
-            if(showKeywordCreationItem && !hideKeywordCreation) {
-                item {
-                    ListItem(
-                        modifier = Modifier.clickable {
-                            createKeyword(query)
-                        },
-                        leadingContent = {
-                            IconButton(onClick = {
-                                createKeyword(query)
-                            }) {
-                                Icon(Icons.Rounded.Add, stringResource(Res.string.action_add))
-                            }
-                        },
-                        headlineContent = {
-                            Text(stringResource(Res.string.common_create_argument, query))
-                        }
-                    )
-                }
-            }
-
             items(searchResults.size, key = { searchResults[it].id }) {
                 val keyword = searchResults[it]
 
@@ -420,5 +366,4 @@ fun KeywordSearchBar(
         }
     }
 
-    TandoorRequestErrorHandler(state = createKeywordRequestState)
 }

@@ -1,4 +1,0 @@
-This is a small release with some minor improvements:
-
-1. Now saving supermarket and grouping settings in shopping even after closing app.
-2. Added new ticking ingredients off feature in recipe details view and cooking mode (#314).

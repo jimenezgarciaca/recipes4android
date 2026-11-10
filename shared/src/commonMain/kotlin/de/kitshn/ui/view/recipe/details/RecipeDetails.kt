@@ -10,7 +10,6 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.aspectRatio
@@ -26,17 +25,11 @@ import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.OpenInNew
-import androidx.compose.material.icons.rounded.Close
-import androidx.compose.material.icons.rounded.Delete
-import androidx.compose.material.icons.rounded.Edit
 import androidx.compose.material.icons.rounded.Link
 import androidx.compose.material.icons.rounded.LocalDining
-import androidx.compose.material.icons.rounded.MoreVert
 import androidx.compose.material.icons.rounded.Pause
 import androidx.compose.material.icons.rounded.Person
-import androidx.compose.material.icons.rounded.SaveAlt
 import androidx.compose.material.icons.rounded.SearchOff
-import androidx.compose.material.icons.rounded.Share
 import androidx.compose.material.icons.rounded.Stars
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
@@ -44,20 +37,16 @@ import androidx.compose.material3.CenterAlignedTopAppBar
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.FilterChip
-import androidx.compose.material3.FloatingActionButtonDefaults
 import androidx.compose.material3.FloatingToolbarDefaults
 import androidx.compose.material3.FloatingToolbarDefaults.floatingToolbarVerticalNestedScroll
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.HorizontalFloatingToolbar
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.ScaffoldDefaults
-import androidx.compose.material3.SmallFloatingActionButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.rememberTopAppBarState
@@ -71,7 +60,6 @@ import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -93,22 +81,16 @@ import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
-import com.eygraber.uri.Uri
 import de.kitshn.KITSHN_KEYWORD_FLAG_PREFIX
-import de.kitshn.KITSHN_KEYWORD_FLAG__HIDE_INGREDIENT_ALLOCATION_ACTION_CHIP
-import de.kitshn.KITSHN_KEYWORD_FLAG__HIDE_INGREDIENT_ALLOCATION_ACTION_CHIP_DESC
 import de.kitshn.KeepScreenOn
 import de.kitshn.TestTagRepository
 import de.kitshn.api.tandoor.TandoorClient
-import de.kitshn.api.tandoor.TandoorRequestState
 import de.kitshn.api.tandoor.model.TandoorIngredient
 import de.kitshn.api.tandoor.model.TandoorKeywordOverview
 import de.kitshn.api.tandoor.model.TandoorStep
-import de.kitshn.api.tandoor.model.recipe.TandoorRecipe
 import de.kitshn.api.tandoor.rememberTandoorRequestState
 import de.kitshn.api.tandoor.route.TandoorUser
 import de.kitshn.formatDuration
-import de.kitshn.handleTandoorRequestState
 import de.kitshn.launchTimerHandler
 import de.kitshn.launchWebsiteHandler
 import de.kitshn.parseTandoorDate
@@ -117,55 +99,27 @@ import de.kitshn.toHumanReadableDateLabel
 import de.kitshn.ui.TandoorRequestErrorHandler
 import de.kitshn.ui.component.alert.FullSizeAlertPane
 import de.kitshn.ui.component.buttons.BackButton
-import de.kitshn.ui.component.buttons.WideActionChip
-import de.kitshn.ui.component.buttons.WideActionChipType
 import de.kitshn.ui.component.icons.FiveStarIconRow
-import de.kitshn.ui.component.icons.IconWithState
 import de.kitshn.ui.component.model.ingredient.IngredientsList
 import de.kitshn.ui.component.model.recipe.RecipeInfoBlob
 import de.kitshn.ui.component.model.recipe.RecipePropertiesCard
-import de.kitshn.ui.component.model.recipe.activity.RecipeActivityPreviewCard
 import de.kitshn.ui.component.model.recipe.button.RecipeFavoriteButton
 import de.kitshn.ui.component.model.recipe.step.RecipeStepCard
 import de.kitshn.ui.component.model.servings.ServingsSelector
 import de.kitshn.ui.dialog.LaunchTimerInfoBottomSheet
 import de.kitshn.ui.dialog.LaunchTimerRangeBottomSheet
-import de.kitshn.ui.dialog.UseShareWrapperDialog
-import de.kitshn.ui.dialog.common.CommonDeletionDialog
-import de.kitshn.ui.dialog.common.rememberCommonDeletionDialogState
-import de.kitshn.ui.dialog.mealplan.MealPlanCreationAndEditDefaultValues
-import de.kitshn.ui.dialog.mealplan.MealPlanCreationAndEditDialog
-import de.kitshn.ui.dialog.mealplan.rememberMealPlanCreationDialogState
-import de.kitshn.ui.dialog.recipe.RecipeActivitiesBottomSheet
-import de.kitshn.ui.dialog.recipe.RecipeAddToShoppingDialog
-import de.kitshn.ui.dialog.recipe.RecipeIngredientAllocationDialog
 import de.kitshn.ui.dialog.recipe.RecipeLinkDialog
-import de.kitshn.ui.dialog.recipe.creationandedit.RecipeCreationAndEditDialog
-import de.kitshn.ui.dialog.recipe.creationandedit.rememberRecipeEditDialogState
-import de.kitshn.ui.dialog.recipe.rememberRecipeActivitiesBottomSheetState
-import de.kitshn.ui.dialog.recipe.rememberRecipeAddToShoppingDialogState
-import de.kitshn.ui.dialog.recipe.rememberRecipeIngredientAllocationDialogState
 import de.kitshn.ui.dialog.recipe.rememberRecipeLinkDialogState
-import de.kitshn.ui.dialog.recipeBook.ManageRecipeInRecipeBooksDialog
-import de.kitshn.ui.dialog.recipeBook.rememberManageRecipeInRecipeBooksDialogState
 import de.kitshn.ui.dialog.rememberLaunchTimerInfoBottomSheetState
 import de.kitshn.ui.dialog.rememberLaunchTimerRangeBottomSheetState
-import de.kitshn.ui.dialog.rememberUseShareWrapperDialogState
 import de.kitshn.ui.layout.ResponsiveSideBySideLayout
 import de.kitshn.ui.state.ErrorLoadingSuccessState
 import de.kitshn.ui.state.rememberErrorLoadingSuccessState
 import de.kitshn.ui.theme.Typography
 import de.kitshn.ui.view.ViewParameters
-import kitshn.shared.BuildConfig
 import kitshn.shared.generated.resources.Res
-import kitshn.shared.generated.resources.action_close
-import kitshn.shared.generated.resources.action_delete
-import kitshn.shared.generated.resources.action_edit
-import kitshn.shared.generated.resources.action_import
-import kitshn.shared.generated.resources.action_more
 import kitshn.shared.generated.resources.action_open_original
 import kitshn.shared.generated.resources.action_open_source
-import kitshn.shared.generated.resources.action_share
 import kitshn.shared.generated.resources.action_start_cooking
 import kitshn.shared.generated.resources.common_by
 import kitshn.shared.generated.resources.common_okay
@@ -174,15 +128,10 @@ import kitshn.shared.generated.resources.common_source
 import kitshn.shared.generated.resources.common_time_wait
 import kitshn.shared.generated.resources.common_time_work
 import kitshn.shared.generated.resources.common_unknown
-import kitshn.shared.generated.resources.error_unallocated_ingredients
 import kitshn.shared.generated.resources.recipe_not_found
-import kitshn.shared.generated.resources.share_incentive
-import kitshn.shared.generated.resources.share_title
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
-import org.jetbrains.compose.resources.getString
 import org.jetbrains.compose.resources.stringResource
-import kotlin.math.absoluteValue
 import kotlin.time.Clock
 import kotlin.time.ExperimentalTime
 
@@ -198,7 +147,6 @@ fun ViewRecipeDetails(
 
     client: TandoorClient?,
     recipeId: Int,
-    shareToken: String? = null,
 
     navigationIcon: @Composable (() -> Unit)? = null,
     prependContent: @Composable () -> Unit = { },
@@ -220,35 +168,12 @@ fun ViewRecipeDetails(
     val hapticFeedback = LocalHapticFeedback.current
 
     // settings
-    val hideIngredientAllocationActionChips =
-        p.vm.settings.getHideIngredientAllocationActionChips.collectAsState(initial = false)
     val ingredientsShowFractionalValues =
         p.vm.settings.getIngredientsShowFractionalValues.collectAsState(initial = true)
     val propertiesShowFractionalValues =
         p.vm.settings.getPropertiesShowFractionalValues.collectAsState(initial = true)
 
-    val behaviorKeepScreenOnInRecipeDetails =
-        p.vm.settings.getKeepScreenOnInRecipeDetails.collectAsState(initial = false)
-
-    val appearanceHideActivity =
-        p.vm.settings.getHideActivity.collectAsState(initial = false)
-
     var pageLoadingState by rememberErrorLoadingSuccessState()
-
-    val recipeIngredientAllocationDialogState =
-        rememberRecipeIngredientAllocationDialogState(key = "ViewRecipeDetails/recipeIngredientAllocationDialogState")
-    val recipeEditDialogState =
-        rememberRecipeEditDialogState(key = "ViewRecipeDetails/recipeEditDialogState")
-    val mealPlanCreationDialogState =
-        rememberMealPlanCreationDialogState(key = "ViewRecipeDetails/mealPlanCreationDialogState")
-    val manageRecipeInRecipeBooksDialogState = rememberManageRecipeInRecipeBooksDialogState()
-    val recipeAddToShoppingDialogState = rememberRecipeAddToShoppingDialogState()
-
-    val recipeAddToShoppingRequestState = rememberTandoorRequestState()
-
-    val recipeDeleteDialogState = rememberCommonDeletionDialogState<TandoorRecipe>()
-
-    val recipeActivitiesBottomSheetState = rememberRecipeActivitiesBottomSheetState()
 
     val launchTimerInfoBottomSheetState = rememberLaunchTimerInfoBottomSheetState()
     val launchTimerRangeBottomSheetState = rememberLaunchTimerRangeBottomSheetState()
@@ -294,11 +219,8 @@ fun ViewRecipeDetails(
 
     val recipe = p.vm.tandoorClient!!.container.recipe.getOrElse(recipeOverview.id) { null }
 
-    // recipe cannot be refreshed if shared
     val fetchRequestState = rememberTandoorRequestState()
     LaunchedEffect(recipeId) {
-        if(shareToken != null) return@LaunchedEffect
-
         pageLoadingState = ErrorLoadingSuccessState.LOADING
 
         fetchRequestState.wrapRequest {
@@ -402,37 +324,6 @@ fun ViewRecipeDetails(
         RecipeServingsAmountSaveMap[recipe.id] = servingsValue
     }
 
-    val useShareWrapperDialogState = rememberUseShareWrapperDialogState(vm = p.vm)
-
-    val shareRequestState = rememberTandoorRequestState()
-    fun share() = coroutineScope.launch {
-        useShareWrapperDialogState.open { useShareWrapper ->
-            coroutineScope.launch {
-                shareRequestState.wrapRequest {
-                    if(recipe == null) return@wrapRequest
-
-                    val shareLink = recipe.retrieveShareLink() ?: ""
-                    val link = if(useShareWrapper) {
-                        BuildConfig.SHARE_WRAPPER_URL + if(shareLink.startsWith("https://")) {
-                            shareLink.substring(8)
-                        } else {
-                            shareLink
-                        }
-                    } else {
-                        shareLink
-                    }
-
-                    shareContentHandler(
-                        getString(Res.string.share_title),
-                        "${getString(Res.string.share_incentive)}\n \n» ${recipe.name} «\n$link"
-                    )
-                }
-
-                hapticFeedback.handleTandoorRequestState(shareRequestState)
-            }
-        }
-    }
-
     @Composable
     fun SourceButton() {
         var showSourceDialog by remember { mutableStateOf(false) }
@@ -519,98 +410,10 @@ fun ViewRecipeDetails(
                 },
                 expanded = expandedToolbar,
                 content = {
-                    if(shareToken != null) {
-                        IconButton(
-                            onClick = {
-                                val url = "${recipe!!.client!!.credentials.instanceUrl}${
-                                    Uri.Builder()
-                                        .appendEncodedPath("recipe/${recipe.id.absoluteValue}/")
-                                        .appendQueryParameter("share", shareToken)
-                                        .build()
-                                }"
-
-                                p.vm.navigateTo("main", "home")
-                                p.vm.uiState.importRecipeUrl.set(url)
-                            }
-                        ) {
-                            Icon(Icons.Rounded.SaveAlt, stringResource(Res.string.action_import))
-                        }
-                    } else {
-                        RecipeFavoriteButton(
-                            recipeOverview = recipeOverview,
-                            favoritesViewModel = p.vm.favorites
-                        )
-
-                        IconButton(
-                            onClick = { recipe?.let { recipeEditDialogState.open(it) } }
-                        ) {
-                            Icon(Icons.Rounded.Edit, stringResource(Res.string.action_edit))
-                        }
-
-                        IconButton(
-                            onClick = { recipe?.let { recipeDeleteDialogState.open(it) } }
-                        ) {
-                            Icon(Icons.Rounded.Delete, stringResource(Res.string.action_delete))
-                        }
-
-                        IconButton(
-                            onClick = { share() }
-                        ) {
-                            Icon(Icons.Rounded.Share, stringResource(Res.string.action_share))
-                        }
-
-                        var isMenuExpanded by rememberSaveable { mutableStateOf(false) }
-
-                        Box {
-                            IconButton(
-                                onClick = { isMenuExpanded = true },
-                                colors = IconButtonDefaults.filledIconButtonColors(
-                                    containerColor = MaterialTheme.colorScheme.surfaceContainer
-                                )
-                            ) {
-                                Icon(Icons.Rounded.MoreVert, stringResource(Res.string.action_more))
-                            }
-
-                            RecipeDetailsDropdown(
-                                expanded = isMenuExpanded,
-                                onManageRecipeBooks = {
-                                    manageRecipeInRecipeBooksDialogState.open(
-                                        recipeId
-                                    )
-                                },
-                                onAddToMealPlan = {
-                                    coroutineScope.launch {
-                                        val userPreference = client.userPreference.fetch()
-
-                                        mealPlanCreationDialogState.open(
-                                            MealPlanCreationAndEditDefaultValues(
-                                                recipeId = recipeOverview.id,
-                                                servings = recipeOverview.servings.toDouble(),
-                                                mealTypeId = userPreference.default_meal_type?.id
-                                            )
-                                        )
-                                    }
-                                },
-                                onAddToShopping = {
-                                    recipe?.let {
-                                        recipeAddToShoppingDialogState.open(
-                                            recipe = it,
-                                            servings = servingsValue
-                                        )
-                                    }
-                                },
-                                onAllocateIngredients = {
-                                    recipe?.let {
-                                        recipeIngredientAllocationDialogState.open(
-                                            it
-                                        )
-                                    }
-                                }
-                            ) {
-                                isMenuExpanded = false
-                            }
-                        }
-                    }
+                    RecipeFavoriteButton(
+                        recipeOverview = recipeOverview,
+                        favoritesViewModel = p.vm.favorites
+                    )
                 },
                 floatingActionButton = {
                     FloatingToolbarDefaults.StandardFloatingActionButton(
@@ -818,22 +621,6 @@ fun ViewRecipeDetails(
                         )
                     }
 
-                    if(!appearanceHideActivity.value) {
-                        // cook logs cannot be fetched when viewing a shared recipe
-                        if(shareToken == null) RecipeActivityPreviewCard(
-                            Modifier
-                                .padding(
-                                    start = 16.dp,
-                                    end = 16.dp,
-                                    bottom = 8.dp
-                                )
-                                .fillMaxWidth(),
-                            recipe = recipe
-                        ) {
-                            recipe?.let { recipeActivitiesBottomSheetState.open(it) }
-                        }
-                    }
-
                     if(enoughSpace) SourceButton()
                 }
             ) {
@@ -846,56 +633,6 @@ fun ViewRecipeDetails(
                         loadingState = pageLoadingState
                     ) { value ->
                         servingsValue = value
-                    }
-
-                    if(recipe?.showIngredientAllocationActionChip() == true && !hideIngredientAllocationActionChips.value) {
-                        val addFlagRequestState = rememberTandoorRequestState()
-
-                        Row(
-                            Modifier.padding(start = 16.dp, end = 16.dp, bottom = 8.dp),
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            SmallFloatingActionButton(
-                                containerColor = MaterialTheme.colorScheme.errorContainer,
-                                contentColor = MaterialTheme.colorScheme.error,
-                                elevation = FloatingActionButtonDefaults.elevation(
-                                    0.dp,
-                                    0.dp,
-                                    0.dp,
-                                    0.dp
-                                ),
-                                onClick = {
-                                    coroutineScope.launch {
-                                        addFlagRequestState.wrapRequest {
-                                            // add HIDE_INGREDIENT_ALLOCATION_ACTION_CHIP flag to recipe
-
-                                            recipe.addFlag(
-                                                name = KITSHN_KEYWORD_FLAG__HIDE_INGREDIENT_ALLOCATION_ACTION_CHIP,
-                                                description = KITSHN_KEYWORD_FLAG__HIDE_INGREDIENT_ALLOCATION_ACTION_CHIP_DESC
-                                            )
-                                        }
-
-                                        hapticFeedback.handleTandoorRequestState(addFlagRequestState)
-                                    }
-                                }
-                            ) {
-                                IconWithState(
-                                    imageVector = Icons.Rounded.Close,
-                                    contentDescription = stringResource(Res.string.action_close),
-                                    state = addFlagRequestState.state.toIconWithState()
-                                )
-                            }
-
-                            Spacer(Modifier.width(8.dp))
-
-                            WideActionChip(
-                                modifier = Modifier.fillMaxWidth(),
-                                type = WideActionChipType.INFO,
-                                actionLabel = stringResource(Res.string.error_unallocated_ingredients)
-                            ) {
-                                recipeIngredientAllocationDialogState.open(recipe)
-                            }
-                        }
                     }
 
                     if(recipe?.steps?.size != 1) Box(
@@ -1030,97 +767,9 @@ fun ViewRecipeDetails(
             StatusBarBackground()
     }
 
-    RecipeIngredientAllocationDialog(
-        state = recipeIngredientAllocationDialogState,
-        showFractionalValues = ingredientsShowFractionalValues.value
-    ) {
-        // refresh recipe after ingredient allocation
-        coroutineScope.launch {
-            fetchRequestState.wrapRequest {
-                client.recipe.retrieve(recipeOverview.id).toOverview().let {
-                    client.container.recipeOverview[it.id] = it
-                }
-            }
-        }
-    }
-
-    // DIALOGS
-
-    if(p.vm.tandoorClient != null) {
-        RecipeCreationAndEditDialog(
-            client = p.vm.tandoorClient!!,
-            showFractionalValues = ingredientsShowFractionalValues.value,
-            editState = recipeEditDialogState,
-            onRefresh = {
-                // refresh recipe after edit
-                coroutineScope.launch {
-                    fetchRequestState.wrapRequest {
-                        client.recipe.retrieve(recipeOverview.id).toOverview().let {
-                            client.container.recipeOverview[it.id] = it
-                        }
-                    }
-                }
-            }
-        )
-
-        CommonDeletionDialog(
-            state = recipeDeleteDialogState,
-            onConfirm = {
-                coroutineScope.launch {
-                    val request = TandoorRequestState().apply {
-                        wrapRequest {
-                            it.delete()
-                            p.back?.let { it() }
-                        }
-                    }
-
-                    hapticFeedback.handleTandoorRequestState(request)
-                }
-            }
-        )
-
-        MealPlanCreationAndEditDialog(
-            client = p.vm.tandoorClient!!,
-            creationState = mealPlanCreationDialogState,
-            showFractionalValues = ingredientsShowFractionalValues.value
-        ) {
-            p.vm.mainSubNavHostController?.navigate("mealplan")
-        }
-
-        ManageRecipeInRecipeBooksDialog(
-            client = p.vm.tandoorClient!!,
-            favoritesRecipeBookId = p.vm.favorites.getFavoritesRecipeBookIdSync(),
-            state = manageRecipeInRecipeBooksDialogState
-        )
-
-        RecipeAddToShoppingDialog(
-            state = recipeAddToShoppingDialogState,
-            showFractionalValues = ingredientsShowFractionalValues.value,
-            onSubmit = { ingredients, servings ->
-                coroutineScope.launch {
-                    recipeAddToShoppingRequestState.wrapRequest {
-                        recipe?.addToShopping(
-                            entries = ingredients,
-                            servings = servings
-                        )
-                    }
-                }
-            }
-        )
-
-        RecipeActivitiesBottomSheet(
-            client = client,
-            state = recipeActivitiesBottomSheetState
-        )
-    }
-
     RecipeLinkDialog(
         p = p,
         state = recipeLinkDialogState
-    )
-
-    UseShareWrapperDialog(
-        state = useShareWrapperDialogState
     )
 
     LaunchTimerInfoBottomSheet(
@@ -1133,11 +782,9 @@ fun ViewRecipeDetails(
     )
 
     TandoorRequestErrorHandler(fetchRequestState)
-    TandoorRequestErrorHandler(shareRequestState)
-    TandoorRequestErrorHandler(recipeAddToShoppingRequestState)
 
-    if(behaviorKeepScreenOnInRecipeDetails.value)
-        KeepScreenOn()
+    // La pantalla no se bloquea mientras se muestra una receta.
+    KeepScreenOn()
 }
 
 @Composable

@@ -24,7 +24,6 @@ import kitshn.shared.generated.resources.Res
 import kitshn.shared.generated.resources.recipe_step_timer_created
 import kitshn.shared.generated.resources.recipe_step_timer_error_no_app
 import kotlinx.coroutines.launch
-import org.acra.ACRA
 import org.jetbrains.compose.resources.getString
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
@@ -42,8 +41,8 @@ fun getDialogWindow(): Window? = (LocalView.current.parent as? DialogWindowProvi
 @Composable
 fun getActivityWindow(): Window? = LocalView.current.context.getActivityWindow()
 
+// Sin informes de fallo: no se registra nada.
 actual fun saveBreadcrumb(key: String, value: String) {
-    ACRA.errorReporter.putCustomData(key, value)
 }
 
 @Composable
@@ -55,16 +54,33 @@ actual fun BackHandler(enabled: Boolean, handler: () -> Unit) {
     androidx.activity.compose.BackHandler(enabled, handler)
 }
 
+/**
+ * Número de pantallas activas que piden mantener la pantalla encendida.
+ * Solo se modifica desde efectos de composición (hilo principal).
+ */
+private var keepScreenOnRequests = 0
+
+/**
+ * Mantiene la pantalla encendida mientras el composable esté visible. No requiere
+ * permisos: usa FLAG_KEEP_SCREEN_ON de la ventana.
+ *
+ * Lleva un contador porque durante las transiciones conviven dos pantallas (p. ej.
+ * receta y modo cocina): si la que sale quitara el flag sin más, la pantalla podría
+ * apagarse con la nueva todavía abierta.
+ */
 @Composable
 actual fun KeepScreenOn() {
     val context = LocalContext.current
 
     DisposableEffect(Unit) {
         val window = context.getActivityWindow()
+        keepScreenOnRequests++
         window?.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
 
         onDispose {
-            window?.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+            keepScreenOnRequests = (keepScreenOnRequests - 1).coerceAtLeast(0)
+            if(keepScreenOnRequests == 0)
+                window?.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
         }
     }
 }

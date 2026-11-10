@@ -8,7 +8,6 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
-import de.kitshn.api.tandoor.TandoorClient
 import de.kitshn.ui.component.search.AdditionalSearchSettingsChipRowState
 import de.kitshn.ui.component.settings.SettingsSwitchListItem
 import de.kitshn.ui.dialog.select.SelectMultipleFoodsDialog

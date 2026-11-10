@@ -111,8 +111,4 @@ fun App(
     LaunchedEffect(Unit) {
         vm.init()
     }
-
-    LaunchedEffect(vm.tandoorClient) {
-        if (vm.tandoorClient != null) vm.sync()
-    }
 }

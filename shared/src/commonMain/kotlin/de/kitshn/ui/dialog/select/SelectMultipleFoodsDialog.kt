@@ -37,7 +37,8 @@ import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.DialogProperties
 import de.kitshn.api.tandoor.model.TandoorFood
-import de.kitshn.repo.FoodRepo
+import de.kitshn.api.tandoor.TandoorRequestState
+import de.kitshn.session.TandoorSession
 import de.kitshn.ui.component.alert.FullSizeAlertPane
 import de.kitshn.ui.component.input.AlwaysDockedSearchBar
 import de.kitshn.ui.component.input.iosKeyboardWorkaround.InputFieldWithIOSKeyboardWorkaround
@@ -49,6 +50,7 @@ import kitshn.shared.generated.resources.search_ingredients
 import kitshn.shared.generated.resources.search_ingredients_filter
 import kitshn.shared.generated.resources.search_ingredients_filter_empty
 import org.jetbrains.compose.resources.stringResource
+import kotlinx.coroutines.delay
 import org.koin.compose.koinInject
 
 @Composable
@@ -212,7 +214,7 @@ fun FoodSearchBar(
     selectedFoods: List<TandoorFood>,
     onCheckedChange: (food: TandoorFood, value: Boolean) -> Unit
 ) {
-    val foodRepo = koinInject<FoodRepo>()
+    val session = koinInject<TandoorSession>()
     val keyboardController = LocalSoftwareKeyboardController.current
 
     var query by rememberSaveable { mutableStateOf("") }
@@ -223,7 +225,13 @@ fun FoodSearchBar(
             searchResults.clear()
             return@LaunchedEffect
         }
-        foodRepo.search(query).collect { results ->
+        // búsqueda directa en el servidor (sin base de datos local)
+        delay(300)
+        val client = session.client ?: return@LaunchedEffect
+
+        TandoorRequestState().wrapRequest {
+            client.food.list(query = query, pageSize = 20).results
+        }?.let { results ->
             searchResults.clear()
             searchResults.addAll(results)
         }

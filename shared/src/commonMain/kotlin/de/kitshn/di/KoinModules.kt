@@ -3,18 +3,11 @@ package de.kitshn.di
 import de.kitshn.KitshnViewModel
 import de.kitshn.KitshnViewModelArgs
 import de.kitshn.SettingsViewModel
-import de.kitshn.repo.FoodRepo
-import de.kitshn.repo.ShoppingListRepo
-import de.kitshn.repo.ShoppingRepo
-import de.kitshn.repo.SupermarketCategoryRepo
-import de.kitshn.repo.SupermarketRepo
-import de.kitshn.repo.UnitRepo
 import de.kitshn.session.TandoorSession
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.IO
 import kotlinx.coroutines.SupervisorJob
-import kotlin.time.Duration.Companion.seconds
 import org.koin.core.KoinApplication
 import org.koin.core.module.Module
 import org.koin.core.module.dsl.viewModel
@@ -25,7 +18,7 @@ import org.koin.core.context.startKoin
 
 val APPLICATION_SCOPE_QUALIFIER = named("applicationScope")
 
-/** Platform-specific bindings: [de.kitshn.AppDatabase] and its on-disk path. */
+/** Platform-specific bindings (p. ej. el observador de red). */
 expect val platformModule: Module
 
 private val coroutineModule = module {
@@ -45,67 +38,11 @@ private val sessionModule = module {
     }
 }
 
-private val repositoryModule = module {
-    single { UnitRepo(db = get(), session = get(), scope = get(APPLICATION_SCOPE_QUALIFIER)) }
-    single {
-        SupermarketCategoryRepo(
-            db = get(),
-            session = get(),
-            scope = get(APPLICATION_SCOPE_QUALIFIER),
-        )
-    }
-    single {
-        FoodRepo(
-            db = get(),
-            supermarketCategoryRepo = get(),
-            unitRepo = get(),
-            session = get(),
-            scope = get(APPLICATION_SCOPE_QUALIFIER),
-        )
-    }
-    single {
-        ShoppingRepo(
-            db = get(),
-            unitRepo = get(),
-            foodRepo = get(),
-            supermarketCategoryRepo = get(),
-            session = get(),
-            scope = get(APPLICATION_SCOPE_QUALIFIER),
-            // Shopping can be used in parallel to other users -> keep refreshed
-            // TODO: propose a ServerPush or Socket approach upstream
-            periodicInterval = 60.seconds,
-        )
-    }
-    single {
-        ShoppingListRepo(
-            db = get(),
-            session = get(),
-            scope = get(APPLICATION_SCOPE_QUALIFIER),
-        )
-    }
-    single {
-        SupermarketRepo(
-            db = get(),
-            supermarketCategoryRepo = get(),
-            session = get(),
-            scope = get(APPLICATION_SCOPE_QUALIFIER),
-        )
-    }
-}
-
 private val viewModelModule = module {
     viewModel { (args: KitshnViewModelArgs) ->
         KitshnViewModel(
-            db = get(),
             settings = get(),
             session = get(),
-            unitRepo = get(),
-            supermarketCategoryRepo = get(),
-            foodRepo = get(),
-            shoppingRepo = get(),
-            shoppingListRepo = get(),
-            supermarketRepo = get(),
-            applicationScope = get(APPLICATION_SCOPE_QUALIFIER),
             onBeforeCredentialsCheck = args.onBeforeCredentialsCheck,
             onLaunched = args.onLaunched,
         )
@@ -116,7 +53,6 @@ fun sharedKoinModules(): List<Module> = listOf(
     platformModule,
     coroutineModule,
     sessionModule,
-    repositoryModule,
     viewModelModule,
 )
 

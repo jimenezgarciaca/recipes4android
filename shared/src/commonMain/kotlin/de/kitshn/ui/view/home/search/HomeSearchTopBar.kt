@@ -40,8 +40,6 @@ import de.kitshn.ui.component.search.RecipeSearchContent
 import de.kitshn.ui.component.search.RecipeSearchState
 import de.kitshn.ui.dialog.recipe.RecipeLinkDialog
 import de.kitshn.ui.dialog.recipe.rememberRecipeLinkDialogState
-import de.kitshn.ui.selectionMode.model.RecipeSelectionModeTopAppBar
-import de.kitshn.ui.selectionMode.rememberSelectionModeState
 import de.kitshn.ui.view.ViewParameters
 import kitshn.shared.generated.resources.Res
 import kitshn.shared.generated.resources.action_back
@@ -70,8 +68,6 @@ fun HomeSearchTopBar(
         delay(1000)
         disableTextField = false
     }
-
-    val selectionModeState = rememberSelectionModeState<Int>()
 
     val client = vm.tandoorClient ?: return
 
@@ -182,7 +178,6 @@ fun HomeSearchTopBar(
             RecipeSearchContent(
                 client = client,
                 state = state,
-                selectionModeState = selectionModeState,
                 onClick = {
                     if (onSelect != null) {
                         onSelect(it)
@@ -192,12 +187,6 @@ fun HomeSearchTopBar(
                         recipeLinkDialogState.open(it)
                     }
                 }
-            )
-
-            RecipeSelectionModeTopAppBar(
-                vm = vm,
-                topAppBar = { },
-                state = selectionModeState
             )
         }
     }

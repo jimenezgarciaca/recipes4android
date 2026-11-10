@@ -1,5 +1,0 @@
-This release includes a quickfix which should make it possible again to use text fields on the home page 😅
-
-1. Replaced home search bar component as a quickfix (#289).
-2. Improved search toolbar color on large screen devices.
-3. Improved shopping list entry creation dialog on large screen devices.

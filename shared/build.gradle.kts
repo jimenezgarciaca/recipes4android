@@ -9,18 +9,12 @@ plugins {
     alias(libs.plugins.kotlinx.serialization)
     alias(libs.plugins.buildConfig)
     alias(libs.plugins.aboutlibraries)
-    alias(libs.plugins.ksp)
-    alias(libs.plugins.androidx.room)
 }
 
 val prop: Properties by rootProject.extra
 val kitshnVersionName: String by rootProject.extra
 val kitshnVersionCode: Int by rootProject.extra
-val kitshnAlternateVersionName: String by rootProject.extra
-val kitshnAlternateBuildVersionName: String by rootProject.extra
 val kitshnAndroidPackageName: String by rootProject.extra
-val kitshnDesktopPackageName: String by rootProject.extra
-val kitshnIsBeta: Boolean by rootProject.extra
 
 kotlin {
     compilerOptions {
@@ -44,29 +38,9 @@ kotlin {
         }
     }
 
-    jvm()
-
-    listOf(
-        // iosX64(),
-        iosArm64(),
-        iosSimulatorArm64()
-    ).forEach {
-        it.binaries.framework {
-            baseName = "Shared"
-            isStatic = true
-
-            binaryOption("bundleShortVersionString", kitshnAlternateVersionName)
-            binaryOption("bundleVersion", "$kitshnAlternateVersionName.$kitshnVersionCode")
-
-            export("co.touchlab.crashkios:bugsnag:0.9.0")
-        }
-    }
-
     applyDefaultHierarchyTemplate()
 
     sourceSets {
-        val mobileMain by creating { dependsOn(commonMain.get()) }
-
         commonMain.dependencies {
             implementation(libs.material3.adaptive.navigation.suite)
             implementation(libs.material.icons.extended)
@@ -96,19 +70,14 @@ kotlin {
             implementation(libs.androidx.navigation.composee)
 
             implementation(libs.kotlinx.serialization.json)
-            implementation(libs.ksoup)
 
             implementation(libs.coil)
             implementation(libs.coil.network.ktor)
-
-            implementation(libs.filekit.dialogs)
-            implementation(libs.filekit.dialogs.compose)
 
             implementation(libs.multiplatform.settings)
             implementation(libs.multiplatform.settings.no.arg)
             implementation(libs.multiplatform.settings.coroutines)
             implementation(libs.multiplatform.settings.make.observable)
-            implementation(libs.kstore)
 
             implementation(libs.kotlinx.datetime)
             implementation(libs.human.readable)
@@ -122,41 +91,26 @@ kotlin {
             implementation(libs.multiplatform.markdown.renderer.m3)
             implementation(libs.multiplatform.markdown.renderer.coil3)
 
-            implementation(libs.richeditor)
-
             implementation(libs.material.kolor)
             implementation(libs.compose.placeholder.material)
             implementation(libs.compose.placeholder)
-            implementation(libs.compose.webview.multiplatform)
-
-            implementation(libs.reorderable)
-
             implementation(libs.uri.kmp)
 
             api(project.dependencies.platform(libs.koin.bom))
             api(libs.koin.core)
             api(libs.koin.compose)
             api(libs.koin.compose.viewmodel)
-
-            implementation(libs.androidx.room.runtime)
-            implementation(libs.androidx.sqlite.bundled)
         }
 
         androidMain {
-            dependsOn(mobileMain)
-
             dependencies {
                 implementation(libs.androidx.activityCompose)
                 implementation(libs.kotlinx.coroutines.android)
                 implementation(libs.ktor.client.okhttp)
 
-                implementation(libs.acra.http)
-                implementation(libs.acra.dialog)
-
                 implementation(libs.accompanist.systemuicontroller)
 
                 implementation(libs.androidx.browser)
-                implementation(libs.androidx.security.crypto)
 
                 implementation(libs.androidx.ui.android)
                 implementation(libs.compose.video)
@@ -170,27 +124,6 @@ kotlin {
                 api(libs.koin.android)
             }
         }
-
-        iosMain {
-            dependsOn(mobileMain)
-
-            dependencies {
-                implementation(libs.ktor.client.darwin)
-
-                implementation(libs.kermit.bugsnag)
-                api(libs.bugsnag)
-            }
-        }
-
-        jvmMain.dependencies {
-            implementation(compose.desktop.currentOs)
-            implementation(libs.kotlinx.coroutines.swing)
-            implementation(libs.ktor.client.okhttp)
-        }
-
-        commonTest.dependencies {
-            implementation(kotlin("test"))
-        }
     }
 }
 
@@ -202,17 +135,6 @@ dependencies {
     androidRuntimeClasspath(libs.ui.tooling)
 }
 
-kotlin.targets.configureEach {
-    if (name != "metadata") {
-        val kspConfigName = "ksp${name.replaceFirstChar { it.uppercaseChar() }}"
-        dependencies.add(kspConfigName, libs.androidx.room.compiler)
-    }
-}
-
-room {
-    schemaDirectory("$projectDir/schemas")
-}
-
 buildConfig {
     // build properties
     buildConfigField("VERSION_NAME", kitshnVersionName)
@@ -220,40 +142,12 @@ buildConfig {
 
     buildConfigField("PACKAGE_VERSION_NAME", kitshnVersionName)
     buildConfigField("PACKAGE_VERSION_CODE", kitshnVersionCode)
-    buildConfigField("PACKAGE_ALTERNATE_VERSION_NAME", kitshnAlternateVersionName)
-    buildConfigField("PACKAGE_ALTERNATE_BUILD_VERSION_NAME", kitshnAlternateBuildVersionName)
 
     buildConfigField("PACKAGE_ANDROID_NAME", kitshnAndroidPackageName)
-    buildConfigField("PACKAGE_DESKTOP_NAME", kitshnDesktopPackageName)
-
-    buildConfigField("PACKAGE_IS_BETA", kitshnIsBeta)
 
     // kitshn.properties
     buildConfigField("ABOUT_GITHUB", prop.getProperty("about.github"))
-    buildConfigField("ABOUT_GITHUB_NEW_ISSUE", prop.getProperty("about.github.new.issue"))
-    buildConfigField("ABOUT_CONTACT_WEBSITE", prop.getProperty("about.contact.website"))
-    buildConfigField("ABOUT_CONTACT_MAILTO", prop.getProperty("about.contact.mailto"))
-    buildConfigField("ABOUT_APPLE_APPSTORE", prop.getProperty("about.apple.appstore"))
-
-    buildConfigField("ACRA_HTTP_URI", prop.getProperty("acra.http.uri"))
-    buildConfigField("ACRA_HTTP_BASIC_AUTH_LOGIN", prop.getProperty("acra.http.basic.auth.login"))
-    buildConfigField(
-        "ACRA_HTTP_BASIC_AUTH_PASSWORD",
-        prop.getProperty("acra.http.basic.auth.password")
-    )
-
-    buildConfigField("SHARE_WRAPPER_URL", prop.getProperty("share.wrapper.url"))
-
-    buildConfigField("FUNDING_API", prop.getProperty("funding.api"))
-    buildConfigField("FUNDING_KOFI", prop.getProperty("funding.kofi"))
-
-    buildConfigField("IOS_TIMER_SHORTCUT_LINK", prop.getProperty("ios.timer.shortcut.link"))
-    buildConfigField(
-        "IOS_TIMER_SHORTCUT_NAME",
-        prop.getProperty("ios.timer.shortcut.name").replace("--", "—")
-    )
-
-    buildConfigField("TEST_DEMO_URL", prop.getProperty("test.demo.url"))
+    buildConfigField("ABOUT_UPSTREAM", prop.getProperty("about.upstream"))
 }
 
 // fix for F-Droid

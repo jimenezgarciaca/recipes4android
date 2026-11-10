@@ -1,27 +1,12 @@
 package de.kitshn.api.tandoor.route
 
 import de.kitshn.api.tandoor.TandoorClient
-import de.kitshn.api.tandoor.delete
 import de.kitshn.api.tandoor.getObject
 import de.kitshn.api.tandoor.model.TandoorPagedResponse
 import de.kitshn.api.tandoor.model.TandoorUnit
-import de.kitshn.api.tandoor.postObject
 import de.kitshn.json
-import kotlinx.serialization.json.JsonPrimitive
-import kotlinx.serialization.json.buildJsonObject
 
 class TandoorUnitRoute(client: TandoorClient) : TandoorBaseRoute(client) {
-
-    suspend fun create(name: String): TandoorUnit {
-        val data = buildJsonObject { put("name", JsonPrimitive(name)) }
-        return json.decodeFromString<TandoorUnit>(
-            client.postObject("/unit/", data).toString()
-        )
-    }
-
-    suspend fun delete(remoteId: Int) {
-        client.delete("/unit/${remoteId}/")
-    }
 
     suspend fun retrieve(remoteId: Int): TandoorUnit =
         json.decodeFromString<TandoorUnit>(

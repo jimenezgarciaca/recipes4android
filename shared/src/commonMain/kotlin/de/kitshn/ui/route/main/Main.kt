@@ -1,16 +1,12 @@
 package de.kitshn.ui.route.main
 
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Book
-import androidx.compose.material.icons.outlined.CalendarMonth
-import androidx.compose.material.icons.outlined.Home
+import androidx.compose.material.icons.outlined.FavoriteBorder
+import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material.icons.outlined.Settings
-import androidx.compose.material.icons.outlined.ShoppingCart
-import androidx.compose.material.icons.rounded.Book
-import androidx.compose.material.icons.rounded.CalendarMonth
-import androidx.compose.material.icons.rounded.Home
+import androidx.compose.material.icons.rounded.Favorite
+import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material.icons.rounded.Settings
-import androidx.compose.material.icons.rounded.ShoppingCart
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -28,16 +24,12 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.currentBackStackEntryAsState
 import de.kitshn.saveBreadcrumb
-import de.kitshn.ui.dialog.version.TandoorBetaInfoDialog
-import de.kitshn.ui.dialog.version.TandoorServerVersionCompatibilityDialog
 import de.kitshn.ui.route.RouteParameters
 import de.kitshn.ui.route.main.subroute.MainSubrouteNavigation
 import kitshn.shared.generated.resources.Res
-import kitshn.shared.generated.resources.navigation_books
-import kitshn.shared.generated.resources.navigation_home
-import kitshn.shared.generated.resources.navigation_meal_plan
+import kitshn.shared.generated.resources.common_favorites
+import kitshn.shared.generated.resources.navigation_recipes
 import kitshn.shared.generated.resources.navigation_settings
-import kitshn.shared.generated.resources.navigation_shopping
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 
@@ -48,22 +40,20 @@ enum class AppDestinations(
     val route: String,
     val offlineReady: Boolean
 ) {
-    HOME(Res.string.navigation_home, Icons.Rounded.Home, Icons.Outlined.Home, "home", false),
-    MEAL_PLAN(
-        Res.string.navigation_meal_plan,
-        Icons.Rounded.CalendarMonth,
-        Icons.Outlined.CalendarMonth,
-        "mealplan",
+    HOME(
+        Res.string.navigation_recipes,
+        Icons.Rounded.Search,
+        Icons.Outlined.Search,
+        "home",
         false
     ),
-    SHOPPING(
-        Res.string.navigation_shopping,
-        Icons.Rounded.ShoppingCart,
-        Icons.Outlined.ShoppingCart,
-        "shopping",
-        true
+    FAVORITES(
+        Res.string.common_favorites,
+        Icons.Rounded.Favorite,
+        Icons.Outlined.FavoriteBorder,
+        "favorites",
+        false
     ),
-    BOOKS(Res.string.navigation_books, Icons.Rounded.Book, Icons.Outlined.Book, "books", false),
     SETTINGS(
         Res.string.navigation_settings,
         Icons.Rounded.Settings,
@@ -129,9 +119,6 @@ fun RouteMain(p: RouteParameters) {
     ) {
         MainSubrouteNavigation(p.vm, mainSubNavHostController)
     }
-
-    TandoorServerVersionCompatibilityDialog(vm = p.vm)
-    TandoorBetaInfoDialog(vm = p.vm)
 }
 
 // alternate saving method because multiple rememberNavController() cause problem at jvmMain and iosMain

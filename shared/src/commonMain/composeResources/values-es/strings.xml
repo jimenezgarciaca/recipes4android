@@ -68,7 +68,7 @@
     <string name="action_support">Financiar</string>
     <string name="action_upload">Subir</string>
     <string name="action_yes">Sí</string>
-    <string name="app_name">kitshn</string>
+    <string name="app_name">Recipes4Android</string>
     <string name="bugsnag_dialog_button_negative">No, no permitir</string>
     <string name="bugsnag_dialog_title">¿Permitir reporte de cuelgues?</string>
     <string name="common_allocate_ingredients">Asignar ingredientes</string>
@@ -126,7 +126,7 @@
     <string name="ios_support_thanks">¡Gracias por soportar kitshn! Tu contribución ayuda a mantener vivo este proyecto.</string>
     <string name="manage_recipe_books_empty">Esta receta no ha sido agregada a ningún recetario.</string>
     <string name="meal_plan_form_error_entry_needs_title_or_recipe">La entrada necesita un título o una receta específica.</string>
-    <string name="onboarding_introduction">Bienvenido a kitshn (para Tandoor). Por favor, inicia sesión en tu instancia de Tandoor para continuar.</string>
+    <string name="onboarding_introduction">Consulta las recetas de tu servidor Tandoor. Inicia sesión para continuar.</string>
     <string name="onboarding_sign_in_error_instance_not_reachable_sso_hint">Puedes intentar «Iniciar sesión usando el navegador web» si estás usando SSO.</string>
     <string name="onboarding_sign_in_ios_social_login_unsupported">Esta aplicación no soporta inicio de sesión social. Por favor, genera un token API o usa la autenticación con usuario/contraseña.</string>
     <string name="recipe_book_empty">Aún no se han agregado recetas a este recetario.</string>
@@ -279,7 +279,7 @@
     <string name="onboarding_sign_in_error_sign_in_failed">Error al iniciar sesión. ¡Por favor, revisa tus datos!</string>
     <string name="onboarding_sign_in_title">Iniciar sesión en Tandoor</string>
     <string name="onboarding_sign_in_using_web_browser">Iniciar sesión usando el navegador web</string>
-    <string name="onboarding_welcome">Diviértete cocinando con kitshn. Para errores, comentarios e ideas sobre funciones, consulta la página «Acerca de» en los ajustes para ver las opciones de contacto.</string>
+    <string name="onboarding_welcome">Busca tus recetas y guarda tus favoritas. La pantalla no se apaga mientras tengas una receta abierta.</string>
     <string name="search_ingredients_filter_empty">Selecciona los ingredientes que quieras buscar.</string>
     <string name="recipe_step_timer_created">El temporizador ha sido creado.</string>
     <string name="settings_section_appearance_description">Cambiar el esquema de colores y la tematización dinámica</string>
@@ -368,4 +368,7 @@
     <string name="common_ai_provider">Proveedor de IA</string>
     <string name="common_by">Por</string>
     <string name="common_color">Color</string>
+    <string name="navigation_recipes">Recetas</string>
+    <string name="about_based_on_label">Basado en kitshn</string>
+    <string name="about_based_on_description">Fork independiente de kitshn (GPL-3.0), de aimok04 y colaboradores</string>
 </resources>
