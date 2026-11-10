@@ -22,7 +22,7 @@ Plan de comidas, lista de la compra y su base de datos local, libros de recetas 
 
 - Se ha sustituido `androidx.security:security-crypto` (EncryptedSharedPreferences), que Google ha marcado como obsoleta, por una implementación directa sobre el Keystore.
 
-- Solo se permiten conexiones HTTPS. Se aceptan las CA instaladas por el usuario para admitir servidores con certificado de una CA privada.
+- Se admiten HTTP y HTTPS; el esquema lo decide el usuario al introducir la URL del servidor. Con HTTP el token viaja sin cifrar salvo que la conexión vaya por un túnel cifrado (p. ej. Tailscale). Se aceptan las CA instaladas por el usuario para admitir servidores con certificado de una CA privada.
 
 - Copia de seguridad y transferencia entre dispositivos desactivadas.
 
