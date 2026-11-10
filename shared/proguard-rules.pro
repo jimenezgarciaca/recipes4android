@@ -10,13 +10,7 @@
 -dontnote kotlinx.serialization.AnnotationsKt
 -keepclassmembers class kotlinx.serialization.json.** { *** Companion; }
 -keepclasseswithmembers class kotlinx.serialization.json.** { kotlinx.serialization.KSerializer serializer(...); }
--keep,includedescriptorclasses class de.kitshn.**$$serializer { *; }
--keepclassmembers class de.kitshn.** { *** Companion; }
--keepclasseswithmembers class de.kitshn.** { kotlinx.serialization.KSerializer serializer(...); }
+-keep,includedescriptorclasses class com.jimenezgarciaca.recipes4android.**$$serializer { *; }
+-keepclassmembers class com.jimenezgarciaca.recipes4android.** { *** Companion; }
+-keepclasseswithmembers class com.jimenezgarciaca.recipes4android.** { kotlinx.serialization.KSerializer serializer(...); }
 
-# ACRA
--keep class org.acra.** { *; }
--dontwarn org.acra.**
-
-# Coil
--dontwarn coil.**

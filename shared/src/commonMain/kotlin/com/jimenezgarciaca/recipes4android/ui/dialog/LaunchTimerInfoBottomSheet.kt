@@ -26,9 +26,8 @@ class LaunchTimerInfoBottomSheetState(
 }
 
 /**
- * En kitshn esta hoja explicaba cómo instalar un atajo de temporizador en iOS.
  * En Android los temporizadores se lanzan directamente con la app de reloj,
- * así que no muestra nada.
+ * así que no hace falta mostrar nada.
  */
 @Suppress("UNUSED_PARAMETER")
 @Composable
