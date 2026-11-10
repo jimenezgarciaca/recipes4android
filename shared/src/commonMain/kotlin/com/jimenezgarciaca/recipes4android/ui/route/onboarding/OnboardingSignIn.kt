@@ -195,7 +195,7 @@ fun RouteOnboardingSignIn(
         instanceUrlRetryToken
     ) {
         // sin servidor escrito todavía: no se comprueba ni se muestra error
-        if (instanceUrlValue.removePrefix("https://").removePrefix("http://").isBlank()) {
+        if (instanceUrlValue.isBlankServerUrl()) {
             instanceUrlState = ErrorLoadingSuccessState.SUCCESS
             return@LaunchedEffect
         }
@@ -246,7 +246,7 @@ fun RouteOnboardingSignIn(
     val snackbarHostState = remember { SnackbarHostState() }
 
     fun done() {
-        if (instanceUrlState == ErrorLoadingSuccessState.ERROR) {
+        if (instanceUrlState == ErrorLoadingSuccessState.ERROR || instanceUrlValue.isBlankServerUrl()) {
             hapticFeedback.performHapticFeedback(HapticFeedbackType.Reject)
             coroutineScope.launch { snackbarHostState.showSnackbar(getString(Res.string.onboarding_sign_in_error_instance_not_reachable)) }
             return
@@ -383,7 +383,7 @@ fun RouteOnboardingSignIn(
                         },
 
                         trailingIcon = {
-                            InstanceUrlStatusIndicator(
+                            if (!instanceUrlValue.isBlankServerUrl()) InstanceUrlStatusIndicator(
                                 state = instanceUrlState,
                                 onRetry = { instanceUrlRetryToken++ })
                         },
@@ -858,3 +858,7 @@ private fun InstanceUrlStatusIndicator(
         }
     }
 }
+
+/** URL de servidor sin escribir (vacía o solo con el esquema). */
+private fun String.isBlankServerUrl(): Boolean =
+    trim().removePrefix("https://").removePrefix("http://").isBlank()
