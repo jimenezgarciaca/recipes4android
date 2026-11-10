@@ -194,6 +194,12 @@ fun RouteOnboardingSignIn(
         mtlsCertificateData,
         instanceUrlRetryToken
     ) {
+        // sin servidor escrito todavía: no se comprueba ni se muestra error
+        if (instanceUrlValue.removePrefix("https://").removePrefix("http://").isBlank()) {
+            instanceUrlState = ErrorLoadingSuccessState.SUCCESS
+            return@LaunchedEffect
+        }
+
         instanceUrlState = ErrorLoadingSuccessState.LOADING
         delay(1000)
 
