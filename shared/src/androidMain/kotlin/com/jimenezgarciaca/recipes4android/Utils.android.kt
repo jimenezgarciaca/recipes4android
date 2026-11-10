@@ -7,8 +7,8 @@ import android.content.ContextWrapper
 import android.content.Intent
 import android.net.Uri
 import android.provider.AlarmClock
+import android.view.View
 import android.view.Window
-import android.view.WindowManager
 import android.widget.Toast
 import androidx.browser.customtabs.CustomTabsIntent
 import androidx.compose.runtime.Composable
@@ -27,6 +27,7 @@ import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.getString
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
+import java.util.WeakHashMap
 
 tailrec fun Context.getActivityWindow(): Window? =
     when (this) {
@@ -51,32 +52,40 @@ actual fun BackHandler(enabled: Boolean, handler: () -> Unit) {
 }
 
 /**
- * Número de pantallas activas que piden mantener la pantalla encendida.
- * Solo se modifica desde efectos de composición (hilo principal).
+ * Peticiones de mantener la pantalla encendida, por vista raíz. Cada ventana
+ * (actividad, diálogo a pantalla completa) tiene la suya. Solo se modifica desde
+ * efectos de composición (hilo principal).
  */
-private var keepScreenOnRequests = 0
+private val keepScreenOnRequests = WeakHashMap<View, Int>()
 
 /**
  * Mantiene la pantalla encendida mientras el composable esté visible. No requiere
- * permisos: usa FLAG_KEEP_SCREEN_ON de la ventana.
+ * permisos.
  *
- * Lleva un contador porque durante las transiciones conviven dos pantallas (p. ej.
- * receta y modo cocina): si la que sale quitara el flag sin más, la pantalla podría
- * apagarse con la nueva todavía abierta.
+ * Se aplica a la ventana en la que se dibuja el composable (View.keepScreenOn) y no a
+ * la de la actividad: Android ignora la marca de una ventana tapada por otra a pantalla
+ * completa, como el diálogo con el que se abre una receta desde la búsqueda.
+ *
+ * Lleva un contador porque durante las transiciones conviven dos pantallas en la misma
+ * ventana (p. ej. receta y modo cocina): si la que sale quitara la marca sin más, la
+ * pantalla podría apagarse con la nueva todavía abierta.
  */
 @Composable
 actual fun KeepScreenOn() {
-    val context = LocalContext.current
+    val view = LocalView.current
 
-    DisposableEffect(Unit) {
-        val window = context.getActivityWindow()
-        keepScreenOnRequests++
-        window?.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+    DisposableEffect(view) {
+        keepScreenOnRequests[view] = (keepScreenOnRequests[view] ?: 0) + 1
+        view.keepScreenOn = true
 
         onDispose {
-            keepScreenOnRequests = (keepScreenOnRequests - 1).coerceAtLeast(0)
-            if(keepScreenOnRequests == 0)
-                window?.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+            val remaining = (keepScreenOnRequests[view] ?: 1) - 1
+            if(remaining <= 0) {
+                keepScreenOnRequests.remove(view)
+                view.keepScreenOn = false
+            } else {
+                keepScreenOnRequests[view] = remaining
+            }
         }
     }
 }

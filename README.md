@@ -14,7 +14,7 @@ Cliente Android de solo consulta para [Tandoor Recipes](https://github.com/Tando
 
 - Favoritas, guardadas en un libro de recetas del servidor marcado con `#KTSHNFAV` en la descripción. Se mantiene esa marca por compatibilidad con kitshn.
 
-- La pantalla no se bloquea mientras hay una receta o el modo cocina abiertos. No requiere permisos: usa `FLAG_KEEP_SCREEN_ON` de la ventana.
+- La pantalla no se bloquea mientras hay una receta o el modo cocina abiertos. No requiere permisos: se marca la ventana en la que se muestra la receta (`View.keepScreenOn`), también cuando se abre en un diálogo desde la búsqueda.
 
 ## Qué se ha eliminado respecto a kitshn
 
