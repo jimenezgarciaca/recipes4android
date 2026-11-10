@@ -29,7 +29,13 @@ result() {
   tail -5 "$OUT/sdkmanager.txt"
 
   echo "== Creación del AVD"
-  echo no | "$AVDMANAGER" create avd -n prueba -k "$IMAGE" --force
+  export ANDROID_AVD_HOME="$HOME/.android/avd"
+  mkdir -p "$ANDROID_AVD_HOME"
+  echo no | "$AVDMANAGER" create avd -n prueba -k "$IMAGE" -d pixel_6 --force
+  echo "avdmanager: código $?"
+  "$AVDMANAGER" list avd
+  ls -la "$ANDROID_AVD_HOME"
+  "$SDK/emulator/emulator" -list-avds
 
   echo "== Arranque"
   nohup "$SDK/emulator/emulator" -avd prueba -no-window -no-audio -no-boot-anim \
