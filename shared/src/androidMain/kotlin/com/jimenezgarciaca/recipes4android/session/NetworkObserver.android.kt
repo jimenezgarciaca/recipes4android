@@ -1,6 +1,7 @@
 package com.jimenezgarciaca.recipes4android.session
 
 import android.content.Context
+import co.touchlab.kermit.Logger
 import android.net.ConnectivityManager
 import android.net.Network
 import android.net.NetworkCapabilities
@@ -15,6 +16,16 @@ actual class NetworkObserver(context: Context) {
     actual val isConnected: StateFlow<Boolean> = _isConnected.asStateFlow()
 
     init {
+        // Si faltara el permiso ACCESS_NETWORK_STATE, la app sigue funcionando
+        // y se considera que hay conexión.
+        try {
+            observe(context)
+        } catch(e: SecurityException) {
+            Logger.e("NetworkObserver", e)
+        }
+    }
+
+    private fun observe(context: Context) {
         val cm = context.applicationContext.getSystemService(Context.CONNECTIVITY_SERVICE) as ConnectivityManager
 
         cm.activeNetwork

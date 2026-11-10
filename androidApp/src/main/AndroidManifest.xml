@@ -6,9 +6,9 @@
 
     <uses-permission android:name="android.permission.INTERNET" />
 
-    <uses-permission
-        android:name="android.permission.READ_MEDIA_IMAGES"
-        tools:node="remove" />
+    <!-- Necesario para el observador de conectividad (NetworkObserver). Antes llegaba
+         de forma implícita a través de Coil y Media3. -->
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
 
     <application
         android:name=".AndroidApp"
