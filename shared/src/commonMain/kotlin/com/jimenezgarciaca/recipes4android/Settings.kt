@@ -11,9 +11,7 @@ import com.russhwolf.settings.coroutines.getLongFlow
 import com.russhwolf.settings.coroutines.getStringFlow
 import com.russhwolf.settings.observable.makeObservable
 import com.jimenezgarciaca.recipes4android.api.tandoor.TandoorCredentials
-import com.jimenezgarciaca.recipes4android.api.tandoor.TandoorTimeoutSettings
 import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.map
 import kotlin.time.Clock
 import kotlin.time.ExperimentalTime
 
@@ -25,7 +23,6 @@ const val KEY_SETTINGS_BEHAVIOR_PROPERTIES_SHOW_FRACTIONAL_VALUES =
     "behavior_properties_show_fractional_values"
 
 const val KEY_SETTINGS_ONBOARDING_COMPLETED = "onboarding_completed"
-const val KEY_SETTINGS_TANDOOR_TIMEOUT_SETTINGS = "tandoor_timeout_settings"
 
 const val KEY_SETTINGS_LATEST_VERSION_CHECK = "latest_version_check"
 
@@ -60,14 +57,6 @@ class SettingsViewModel : ViewModel() {
 
     fun saveTandoorCredentials(credentials: TandoorCredentials?) =
         secureStore.saveCredentials(credentials?.copy(password = ""))
-
-    // timeouts
-    val getTandoorTimeoutSettings: Flow<TandoorTimeoutSettings> = obs.getStringFlow(
-        KEY_SETTINGS_TANDOOR_TIMEOUT_SETTINGS, "{}"
-    ).map { json.maybeDecodeFromString<TandoorTimeoutSettings>(it) ?: TandoorTimeoutSettings() }
-
-    fun setTandoorTimeoutSettings(settings: TandoorTimeoutSettings) =
-        obs.putString(KEY_SETTINGS_TANDOOR_TIMEOUT_SETTINGS, json.encodeToString(settings))
 
     val getHomeScreenSorting: Flow<String> =
         obs.getStringFlow(KEY_SETTINGS_BEHAVIOR_HOME_SCREEN_SORTING, "")

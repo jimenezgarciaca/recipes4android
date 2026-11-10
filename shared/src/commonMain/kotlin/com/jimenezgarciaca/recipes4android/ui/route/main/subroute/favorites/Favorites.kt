@@ -5,12 +5,12 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.lazy.staggeredgrid.LazyVerticalStaggeredGrid
-import androidx.compose.foundation.lazy.staggeredgrid.StaggeredGridCells
+import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.FavoriteBorder
 import androidx.compose.material3.CenterAlignedTopAppBar
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -25,7 +25,8 @@ import com.jimenezgarciaca.recipes4android.api.tandoor.model.TandoorRecipeBook
 import com.jimenezgarciaca.recipes4android.ui.component.alert.FullSizeAlertPane
 import com.jimenezgarciaca.recipes4android.ui.component.alert.LoadingErrorAlertPaneWrapper
 import com.jimenezgarciaca.recipes4android.ui.component.loading.AnimatedContainedLoadingIndicator
-import com.jimenezgarciaca.recipes4android.ui.component.model.recipe.RecipeNoteCard
+import com.jimenezgarciaca.recipes4android.ui.component.model.recipe.RecipeListRow
+import com.jimenezgarciaca.recipes4android.ui.component.model.recipe.RecipeListRowPosition
 import com.jimenezgarciaca.recipes4android.ui.layout.AppRecipeListRecipeDetailPaneScaffold
 import com.jimenezgarciaca.recipes4android.ui.route.RouteParameters
 import com.jimenezgarciaca.recipes4android.ui.state.ErrorLoadingSuccessState
@@ -77,7 +78,7 @@ fun RouteMainSubrouteFavorites(
         },
         onClickUser = { p.vm.searchCreatedBy(it.id) },
         onClickKeyword = { p.vm.searchKeyword(it.id) }
-    ) { pv, _, _, _, onSelect ->
+    ) { pv, selectedId, supportsMultiplePanes, _, onSelect ->
         LoadingErrorAlertPaneWrapper(
             pv = pv,
             loadingState = loadingState
@@ -104,14 +105,12 @@ fun RouteMainSubrouteFavorites(
                     text = stringResource(Res.string.recipe_book_empty)
                 )
 
-                else -> LazyVerticalStaggeredGrid(
+                else -> LazyColumn(
                     modifier = Modifier
                         .padding(pv)
                         .fillMaxSize(),
-                    columns = StaggeredGridCells.Adaptive(minSize = 160.dp),
-                    contentPadding = PaddingValues(12.dp),
-                    verticalItemSpacing = 8.dp,
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 24.dp),
+                    verticalArrangement = Arrangement.spacedBy(2.dp)
                 ) {
                     items(entries.size, key = { entries[it].id }) { index ->
                         val entry = entries[index]
@@ -119,8 +118,15 @@ fun RouteMainSubrouteFavorites(
                             p.vm.tandoorClient?.container?.recipeOverview?.get(entry.recipe)
                                 ?: entry.recipe_content
 
-                        RecipeNoteCard(
+                        RecipeListRow(
+                            modifier = Modifier.animateItem(),
                             recipeOverview = recipeOverview,
+                            position = RecipeListRowPosition.of(index, entries.size),
+                            selected = supportsMultiplePanes && selectedId == recipeOverview.id.toString(),
+                            containerColor = if(supportsMultiplePanes)
+                                MaterialTheme.colorScheme.surfaceContainerHigh
+                            else
+                                MaterialTheme.colorScheme.surfaceContainer,
                             onClick = { onSelect(it.id.toString()) }
                         )
                     }

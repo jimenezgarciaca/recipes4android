@@ -52,7 +52,7 @@ data class TandoorCredentials(
 
 class TandoorClient(
     val credentials: TandoorCredentials,
-    var timeoutSettings: TandoorTimeoutSettings = TandoorTimeoutSettings()
+    val timeoutSettings: TandoorTimeoutSettings = TandoorTimeoutSettings()
 ) {
 
     var certificateRequested: Boolean = false
@@ -61,28 +61,12 @@ class TandoorClient(
     /** `true` when the last connection failure was a cert error */
     val needsClientCertificate: Boolean get() = certificateRequested || tlsHandshakeFailed
 
-    var httpClient = createTandoorHttpClient(credentials, timeoutSettings.shortTimeout) {
+    val httpClient = createTandoorHttpClient(credentials, timeoutSettings.shortTimeout) {
         certificateRequested = true
     }
 
-    var longHttpClient = createTandoorHttpClient(credentials, timeoutSettings.longTimeout) {
+    val longHttpClient = createTandoorHttpClient(credentials, timeoutSettings.longTimeout) {
         certificateRequested = true
-    }
-
-    fun configureTimeouts(settings: TandoorTimeoutSettings) {
-        if(settings == timeoutSettings) return
-        timeoutSettings = settings
-
-        httpClient.close()
-        longHttpClient.close()
-
-        httpClient = createTandoorHttpClient(credentials, timeoutSettings.shortTimeout) {
-            certificateRequested = true
-        }
-
-        longHttpClient = createTandoorHttpClient(credentials, timeoutSettings.longTimeout) {
-            certificateRequested = true
-        }
     }
 
     val container = TandoorContainer(this)

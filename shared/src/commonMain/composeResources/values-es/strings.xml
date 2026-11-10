@@ -11,7 +11,7 @@
     <string name="common_day_before_yesterday">Anteayer</string>
     <string name="common_ingredients">Ingredientes</string>
     <string name="common_review">Calificar</string>
-    <string name="common_favorites">Favoritos</string>
+    <string name="common_favorites">Favoritas</string>
     <string name="common_new">Nuevo</string>
     <string name="common_okay">De acuerdo</string>
     <string name="common_source">Fuente</string>
@@ -127,5 +127,16 @@
     <string name="navigation_recipes">Recetas</string>
     <string name="about_based_on_label">Basado en kitshn</string>
     <string name="about_based_on_description">Fork independiente de kitshn (GPL-3.0), de aimok04 y colaboradores</string>
-    <string name="about_licenses">Licencias de código abierto</string>
+    <string name="action_cook">Cocinar</string>
+    <string name="home_filter_all">Todas</string>
+    <string name="home_recent">Recientes</string>
+    <string name="home_suggestion_label">Sugerencia para hoy</string>
+    <string name="home_suggestion_other">Otra sugerencia</string>
+    <string name="recipe_is_favorite">Favorita</string>
+    <string name="settings_section_server_mtls_label">Certificado de cliente (mTLS)</string>
+    <string name="settings_section_server_mtls_description_none">Sin certificado</string>
+    <string name="settings_section_server_mtls_description_pkcs12">Certificado PKCS12 (importado)</string>
+    <string name="settings_section_server_mtls_remove">Quitar certificado</string>
+    <string name="settings_section_server_mtls_remove_dialog_title">¿Quitar el certificado de cliente?</string>
+    <string name="settings_section_server_mtls_remove_dialog_description">Se quitará el certificado de cliente y la conexión con el servidor dejará de usar TLS mutuo.</string>
 </resources>

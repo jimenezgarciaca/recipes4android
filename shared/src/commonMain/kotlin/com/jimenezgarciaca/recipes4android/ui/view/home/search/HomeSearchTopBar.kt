@@ -1,9 +1,9 @@
 package com.jimenezgarciaca.recipes4android.ui.view.home.search
 
 import androidx.compose.animation.AnimatedContent
-import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.text.input.delete
 import androidx.compose.foundation.text.input.rememberTextFieldState
@@ -56,6 +56,7 @@ fun HomeSearchTopBar(
     state: RecipeSearchState,
     colors: TopAppBarColors,
     scrollBehavior: SearchBarScrollBehavior,
+    collapsedTrailingIcon: (@Composable () -> Unit)? = null,
     onSelect: ((TandoorRecipeOverview) -> Unit)? = null
 ) {
     val coroutineScope = rememberCoroutineScope()
@@ -136,19 +137,22 @@ fun HomeSearchTopBar(
             },
 
             trailingIcon = {
-                AnimatedVisibility(
-                    visible = searchBarState.currentValue == SearchBarValue.Expanded,
-                    enter = fadeIn(),
-                    exit = fadeOut()
-                ) {
-                    IconButton(onClick = {
-                        textFieldState.edit { delete(0, originalText.length) }
-                        state.additionalSearchSettingsChipRowState.reset()
-                    }) {
-                        Icon(
-                            Icons.Rounded.Close,
-                            contentDescription = stringResource(Res.string.action_close)
-                        )
+                AnimatedContent(
+                    targetState = searchBarState.currentValue == SearchBarValue.Expanded,
+                    transitionSpec = { fadeIn() togetherWith fadeOut() }
+                ) { expanded ->
+                    if(expanded) {
+                        IconButton(onClick = {
+                            textFieldState.edit { delete(0, originalText.length) }
+                            state.additionalSearchSettingsChipRowState.reset()
+                        }) {
+                            Icon(
+                                Icons.Rounded.Close,
+                                contentDescription = stringResource(Res.string.action_close)
+                            )
+                        }
+                    } else {
+                        collapsedTrailingIcon?.invoke()
                     }
                 }
             }

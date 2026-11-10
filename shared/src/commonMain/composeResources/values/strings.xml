@@ -170,14 +170,6 @@
     <string name="action_select_certificate">Select certificate</string>
     <string name="settings_section_server_description">Information about your instance</string>
     <string name="settings_section_server_label">Server</string>
-    <string name="settings_section_server_advanced_label">Advanced</string>
-    <string name="settings_section_server_advanced_description">Timeout and other network settings</string>
-    <string name="settings_section_server_advanced_short_timeout_label">Short timeout</string>
-    <string name="settings_section_server_advanced_short_timeout_description">Used for regular API requests (%1$d seconds)</string>
-    <string name="settings_section_server_advanced_long_timeout_label">Long timeout</string>
-    <string name="settings_section_server_advanced_long_timeout_description">Used for long-running operations like AI imports (%1$d seconds)</string>
-    <string name="settings_section_server_advanced_reset_label">Restore default settings</string>
-    <string name="settings_section_server_advanced_reset_description">Set all network settings back to their default values</string>
 
 
 
@@ -236,5 +228,10 @@
     <string name="navigation_recipes">Recipes</string>
     <string name="about_based_on_label">Based on kitshn</string>
     <string name="about_based_on_description">Independent fork of kitshn (GPL-3.0) by aimok04 and contributors</string>
-    <string name="about_licenses">Open source licenses</string>
+    <string name="action_cook">Cook</string>
+    <string name="home_filter_all">All</string>
+    <string name="home_recent">Recent</string>
+    <string name="home_suggestion_label">Suggestion for today</string>
+    <string name="home_suggestion_other">Another suggestion</string>
+    <string name="recipe_is_favorite">Favorite</string>
 </resources>

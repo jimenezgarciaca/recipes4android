@@ -8,7 +8,6 @@ plugins {
     alias(libs.plugins.android.kmp.library)
     alias(libs.plugins.kotlinx.serialization)
     alias(libs.plugins.buildConfig)
-    alias(libs.plugins.aboutlibraries)
 }
 
 val prop: Properties by rootProject.extra
@@ -79,9 +78,6 @@ kotlin {
             implementation(libs.kotlinx.datetime)
             implementation(libs.human.readable)
 
-            implementation(libs.aboutlibraries.core)
-            implementation(libs.aboutlibraries.compose.m3)
-
             implementation(libs.multiplatform.markdown.renderer)
             implementation(libs.multiplatform.markdown.renderer.m3)
 
@@ -114,10 +110,6 @@ kotlin {
             }
         }
     }
-}
-
-aboutLibraries {
-    export.excludeFields.add("generated")
 }
 
 dependencies {

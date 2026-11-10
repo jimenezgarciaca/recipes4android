@@ -5,13 +5,13 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.lazy.staggeredgrid.LazyStaggeredGridState
-import androidx.compose.foundation.lazy.staggeredgrid.LazyVerticalStaggeredGrid
-import androidx.compose.foundation.lazy.staggeredgrid.StaggeredGridCells
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.DinnerDining
 import androidx.compose.material.icons.rounded.NoMeals
 import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
@@ -35,8 +35,9 @@ import com.jimenezgarciaca.recipes4android.reachedBottom
 import com.jimenezgarciaca.recipes4android.ui.TandoorRequestErrorHandler
 import com.jimenezgarciaca.recipes4android.ui.component.alert.FullSizeAlertPane
 import com.jimenezgarciaca.recipes4android.ui.component.loading.AnimatedContainedLoadingIndicator
-import com.jimenezgarciaca.recipes4android.ui.component.loading.LazyStaggeredGridAnimatedContainedLoadingIndicator
-import com.jimenezgarciaca.recipes4android.ui.component.model.recipe.RecipeNoteCard
+import com.jimenezgarciaca.recipes4android.ui.component.loading.LazyListAnimatedContainedLoadingIndicator
+import com.jimenezgarciaca.recipes4android.ui.component.model.recipe.RecipeListRow
+import com.jimenezgarciaca.recipes4android.ui.component.model.recipe.RecipeListRowPosition
 import com.jimenezgarciaca.recipes4android.ui.state.foreverRememberNotSavable
 import com.jimenezgarciaca.recipes4android.resources.Res
 import com.jimenezgarciaca.recipes4android.resources.home_search_empty
@@ -60,7 +61,7 @@ fun RecipeSearchContent(
 
     val searchLazyListState by foreverRememberNotSavable(
         key = "RecipeSearchContent/lazyList/${state.scrollSessionId}",
-        initialValue = LazyStaggeredGridState()
+        initialValue = LazyListState()
     )
 
     // overwrite to defaults
@@ -131,7 +132,7 @@ fun RecipeSearchContent(
         state.nextPageExists = response.next != null
 
         state.searchResultIds.clear()
-        response.results.forEach { recipe -> state.searchResultIds.add(recipe.id) }
+        response.results.map { it.id }.distinct().forEach { state.searchResultIds.add(it) }
 
         searchLazyListState.scrollToItem(0)
     }
@@ -162,7 +163,7 @@ fun RecipeSearchContent(
                 state.currentPage++
 
                 state.nextPageExists = it.next != null
-                it.results.forEach { recipe -> state.searchResultIds.add(recipe.id) }
+                it.results.forEach { recipe -> if(recipe.id !in state.searchResultIds) state.searchResultIds.add(recipe.id) }
 
                 if(!reachedBottom) fetchNewItems = false
             }
@@ -185,25 +186,27 @@ fun RecipeSearchContent(
 
         Box {
             if (state.searchResultIds.isNotEmpty()) {
-                LazyVerticalStaggeredGrid(
+                LazyColumn(
                     modifier = Modifier.fillMaxSize(),
                     state = searchLazyListState,
-                    columns = StaggeredGridCells.Adaptive(minSize = 160.dp),
-                    contentPadding = PaddingValues(12.dp),
-                    verticalItemSpacing = 8.dp,
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 24.dp),
+                    verticalArrangement = Arrangement.spacedBy(2.dp)
                 ) {
-                    items(state.searchResultIds.size) {
+                    items(state.searchResultIds.size, key = { state.searchResultIds[it] }) { index ->
                         val recipeOverview =
-                            client.container.recipeOverview[state.searchResultIds[it]]
+                            client.container.recipeOverview[state.searchResultIds[index]]
+                                ?: return@items
 
-                        if (recipeOverview != null) RecipeNoteCard(
+                        RecipeListRow(
+                            modifier = Modifier.animateItem(),
                             recipeOverview = recipeOverview,
-                            selected = state.initialSelectedId == recipeOverview.id
+                            position = RecipeListRowPosition.of(index, state.searchResultIds.size),
+                            selected = state.initialSelectedId == recipeOverview.id,
+                            containerColor = MaterialTheme.colorScheme.surfaceContainerHigh
                         ) { ro -> onClick(ro) }
                     }
 
-                    LazyStaggeredGridAnimatedContainedLoadingIndicator(
+                    LazyListAnimatedContainedLoadingIndicator(
                         nextPageExists = state.nextPageExists,
                         extendedRequestState = state.extendedSearchRequestState
                     )

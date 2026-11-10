@@ -1,11 +1,5 @@
 package com.jimenezgarciaca.recipes4android.ui.view.settings
 
-import androidx.compose.animation.AnimatedContent
-import androidx.compose.animation.AnimatedContentTransitionScope
-import androidx.compose.animation.SizeTransform
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Spacer
@@ -13,12 +7,14 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
 import androidx.compose.material.icons.automirrored.rounded.Logout
 import androidx.compose.material.icons.rounded.AccountCircle
+import androidx.compose.material.icons.rounded.Delete
 import androidx.compose.material.icons.rounded.Numbers
-import androidx.compose.material.icons.rounded.Tune
+import androidx.compose.material.icons.rounded.Security
 import androidx.compose.material.icons.rounded.Web
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Button
 import androidx.compose.material3.CenterAlignedTopAppBar
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
@@ -26,6 +22,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.rememberTopAppBarState
 import androidx.compose.runtime.Composable
@@ -38,7 +35,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.unit.dp
-import com.jimenezgarciaca.recipes4android.BackHandler
 import com.jimenezgarciaca.recipes4android.api.tandoor.TandoorRequestState
 import com.jimenezgarciaca.recipes4android.closeAppHandler
 import com.jimenezgarciaca.recipes4android.launchWebsiteHandler
@@ -47,6 +43,8 @@ import com.jimenezgarciaca.recipes4android.ui.component.settings.SettingsListIte
 import com.jimenezgarciaca.recipes4android.ui.component.settings.SettingsListItemPosition
 import com.jimenezgarciaca.recipes4android.ui.dialog.version.TandoorServerVersionCompatibilityDialog
 import com.jimenezgarciaca.recipes4android.ui.view.ViewParameters
+import com.jimenezgarciaca.recipes4android.utils.ClientCertificateData
+import com.jimenezgarciaca.recipes4android.utils.rememberClientCertificateSelector
 import com.jimenezgarciaca.recipes4android.version.TandoorServerVersionCompatibility
 import com.jimenezgarciaca.recipes4android.resources.Res
 import com.jimenezgarciaca.recipes4android.resources.action_sign_out
@@ -55,9 +53,15 @@ import com.jimenezgarciaca.recipes4android.resources.common_account
 import com.jimenezgarciaca.recipes4android.resources.common_instance_url
 import com.jimenezgarciaca.recipes4android.resources.common_unknown
 import com.jimenezgarciaca.recipes4android.resources.common_version
-import com.jimenezgarciaca.recipes4android.resources.settings_section_server_advanced_description
-import com.jimenezgarciaca.recipes4android.resources.settings_section_server_advanced_label
+import com.jimenezgarciaca.recipes4android.resources.action_abort
+import com.jimenezgarciaca.recipes4android.resources.action_remove
 import com.jimenezgarciaca.recipes4android.resources.settings_section_server_label
+import com.jimenezgarciaca.recipes4android.resources.settings_section_server_mtls_description_none
+import com.jimenezgarciaca.recipes4android.resources.settings_section_server_mtls_description_pkcs12
+import com.jimenezgarciaca.recipes4android.resources.settings_section_server_mtls_label
+import com.jimenezgarciaca.recipes4android.resources.settings_section_server_mtls_remove
+import com.jimenezgarciaca.recipes4android.resources.settings_section_server_mtls_remove_dialog_description
+import com.jimenezgarciaca.recipes4android.resources.settings_section_server_mtls_remove_dialog_title
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.stringResource
 
@@ -78,12 +82,34 @@ fun ViewSettingsServer(
 
     var showVersionCompatibilityBottomSheet by remember { mutableStateOf(false) }
 
-    var showAdvancedSettings by remember { mutableStateOf(false) }
+    // certificado de cliente (mTLS)
+    val credentials = p.vm.tandoorClient?.credentials
+    val mtlsCertificateAlias = credentials?.mtlsCertificateAlias
+    val mtlsCertificateData = credentials?.mtlsCertificateData
+    val isMtlsConfigured = mtlsCertificateAlias != null || mtlsCertificateData != null
+    var showMtlsRemoveDialog by remember { mutableStateOf(false) }
+    val certificateSelector = rememberClientCertificateSelector()
 
-    val navigateBack: (() -> Unit)? = if (showAdvancedSettings) {
-        { showAdvancedSettings = false }
-    } else {
-        p.back
+    fun applyMtlsCert(data: ClientCertificateData) {
+        val creds = p.vm.tandoorClient?.credentials ?: return
+        p.vm.updateCredentials(
+            creds.copy(
+                mtlsCertificateAlias = data.alias,
+                mtlsCertificateData = data.pkcs12DataBase64,
+                mtlsCertificatePassword = data.pkcs12Password,
+            )
+        )
+    }
+
+    fun removeMtlsCert() {
+        val creds = p.vm.tandoorClient?.credentials ?: return
+        p.vm.updateCredentials(
+            creds.copy(
+                mtlsCertificateAlias = null,
+                mtlsCertificateData = null,
+                mtlsCertificatePassword = null,
+            )
+        )
     }
 
     LaunchedEffect(p.vm.tandoorClient) {
@@ -96,50 +122,20 @@ fun ViewSettingsServer(
         }
     }
 
-    BackHandler(showAdvancedSettings) {
-        showAdvancedSettings = false
-    }
-
     Scaffold(
         topBar = {
             CenterAlignedTopAppBar(
-                navigationIcon = { BackButton(navigateBack) },
-                title = {
-                    Text(
-                        stringResource(
-                            if (showAdvancedSettings) {
-                                Res.string.settings_section_server_advanced_label
-                            } else {
-                                Res.string.settings_section_server_label
-                            }
-                        )
-                    )
-                },
+                navigationIcon = { BackButton(p.back) },
+                title = { Text(stringResource(Res.string.settings_section_server_label)) },
                 scrollBehavior = scrollBehavior
             )
         }
     ) {
-        AnimatedContent(
-            targetState = showAdvancedSettings,
+        LazyColumn(
             modifier = Modifier
                 .padding(it)
                 .nestedScroll(scrollBehavior.nestedScrollConnection),
-            transitionSpec = {
-                if (targetState) {
-                    slideIntoContainer(AnimatedContentTransitionScope.SlideDirection.Left) + fadeIn() togetherWith
-                            slideOutOfContainer(AnimatedContentTransitionScope.SlideDirection.Left) + fadeOut()
-                } else {
-                    slideIntoContainer(AnimatedContentTransitionScope.SlideDirection.Right) + fadeIn() togetherWith
-                            slideOutOfContainer(AnimatedContentTransitionScope.SlideDirection.Right) + fadeOut()
-                }.using(SizeTransform(clip = false))
-            },
-            label = "server-settings-content"
-        ) {
-            if (it) {
-                SettingsServerAdvancedContent(p)
-            } else {
-                LazyColumn(
-                    contentPadding = PaddingValues(16.dp),
+            contentPadding = PaddingValues(16.dp),
                     verticalArrangement = Arrangement.spacedBy(ListItemDefaults.SegmentedGap)
                 ) {
                     item {
@@ -209,19 +205,34 @@ fun ViewSettingsServer(
 
                     item {
                         SettingsListItem(
-                            position = SettingsListItemPosition.SINGULAR,
-                            label = { Text(stringResource(Res.string.settings_section_server_advanced_label)) },
-                            description = { Text(stringResource(Res.string.settings_section_server_advanced_description)) },
-                            icon = Icons.Rounded.Tune,
-                            trailingContent = {
-                                Icon(
-                                    Icons.AutoMirrored.Rounded.KeyboardArrowRight,
-                                    null
+                            position = if(isMtlsConfigured) SettingsListItemPosition.TOP else SettingsListItemPosition.SINGULAR,
+                            label = { Text(stringResource(Res.string.settings_section_server_mtls_label)) },
+                            description = {
+                                Text(
+                                    when {
+                                        mtlsCertificateAlias != null -> mtlsCertificateAlias
+                                        mtlsCertificateData != null -> stringResource(Res.string.settings_section_server_mtls_description_pkcs12)
+                                        else -> stringResource(Res.string.settings_section_server_mtls_description_none)
+                                    }
                                 )
                             },
-                            contentDescription = stringResource(Res.string.settings_section_server_advanced_label)
+                            icon = Icons.Rounded.Security,
+                            contentDescription = stringResource(Res.string.settings_section_server_mtls_label)
                         ) {
-                            showAdvancedSettings = true
+                            certificateSelector.selectCertificate { data ->
+                                if(data != null) applyMtlsCert(data)
+                            }
+                        }
+                    }
+
+                    if(isMtlsConfigured) item {
+                        SettingsListItem(
+                            position = SettingsListItemPosition.BOTTOM,
+                            label = { Text(stringResource(Res.string.settings_section_server_mtls_remove)) },
+                            icon = Icons.Rounded.Delete,
+                            contentDescription = stringResource(Res.string.settings_section_server_mtls_remove)
+                        ) {
+                            showMtlsRemoveDialog = true
                         }
                     }
 
@@ -243,8 +254,6 @@ fun ViewSettingsServer(
                     }
 
                 }
-            }
-        }
 
         TandoorServerVersionCompatibilityDialog(
             vm = p.vm,
@@ -254,5 +263,22 @@ fun ViewSettingsServer(
             showVersionCompatibilityBottomSheet = false
         }
 
+        if(showMtlsRemoveDialog) AlertDialog(
+            onDismissRequest = { showMtlsRemoveDialog = false },
+            icon = { Icon(Icons.Rounded.Delete, null) },
+            title = { Text(stringResource(Res.string.settings_section_server_mtls_remove_dialog_title)) },
+            text = { Text(stringResource(Res.string.settings_section_server_mtls_remove_dialog_description)) },
+            confirmButton = {
+                Button(onClick = {
+                    showMtlsRemoveDialog = false
+                    removeMtlsCert()
+                }) { Text(stringResource(Res.string.action_remove)) }
+            },
+            dismissButton = {
+                TextButton(onClick = {
+                    showMtlsRemoveDialog = false
+                }) { Text(stringResource(Res.string.action_abort)) }
+            }
+        )
     }
 }

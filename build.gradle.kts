@@ -9,7 +9,6 @@ plugins {
     alias(libs.plugins.android.kmp.library).apply(false)
     alias(libs.plugins.kotlinx.serialization).apply(false)
     alias(libs.plugins.buildConfig).apply(false)
-    alias(libs.plugins.aboutlibraries) apply false
 }
 
 val prop by extra(Properties().apply {
@@ -25,8 +24,8 @@ val prop by extra(Properties().apply {
 val date by extra(LocalDate.now().toString())
 
 // Versión de la app
-val appVersionName by extra("1.1.3")
-val appVersionCode by extra(5)
+val appVersionName by extra("1.2.0")
+val appVersionCode by extra(6)
 
 val appPackageName by extra("com.jimenezgarciaca.recipes4android")
 

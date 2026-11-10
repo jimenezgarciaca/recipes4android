@@ -13,8 +13,8 @@ import androidx.compose.material.icons.rounded.SyncAlt
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilledTonalButton
-import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.SearchBarDefaults
 import androidx.compose.material3.Text
@@ -84,18 +84,16 @@ fun RouteMainSubrouteHome(
                     vm = p.vm,
                     state = homeSearchState,
                     colors = colors,
-                    scrollBehavior = searchBarScrollBehavior
+                    scrollBehavior = searchBarScrollBehavior,
+                    collapsedTrailingIcon = {
+                        IconButton(onClick = { showSortingSelectionDialog = true }) {
+                            Icon(
+                                Icons.AutoMirrored.Rounded.Sort,
+                                stringResource(Res.string.common_sorting)
+                            )
+                        }
+                    }
                 )
-            },
-            floatingActionButton = {
-                FloatingActionButton(
-                    onClick = { showSortingSelectionDialog = true }
-                ) {
-                    Icon(
-                        Icons.AutoMirrored.Rounded.Sort,
-                        stringResource(Res.string.common_sorting)
-                    )
-                }
             },
             onClickUser = {
                 coroutineScope.launch {
@@ -125,11 +123,9 @@ fun RouteMainSubrouteHome(
         }
     }
 
-    HomeTraditionalLayout(
+    HomeLayout(
         p = p,
         searchBarScrollBehavior = searchBarScrollBehavior,
-        homeSearchState = homeSearchState,
-        onIsScrollingUpChanged = { },
         wrap = wrap
     )
 

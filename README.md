@@ -4,7 +4,9 @@ Cliente Android de solo consulta para [Tandoor Recipes](https://github.com/Tando
 
 ## Qué hace
 
-- Galería de recetas al estilo de Google Keep: tarjetas de texto en rejilla, sin imágenes, con los colores dinámicos del sistema (Material You) y la tipografía del sistema.
+- Inicio con filtros rápidos por palabra clave (las más repetidas entre tus recetas), una receta sugerida al azar y la lista de recetas. Sin imágenes: cada receta se identifica con su inicial sobre una forma de Material 3 Expressive, con los colores dinámicos del sistema (Material You) y la tipografía del sistema. La forma y el color dependen del id de la receta, así que no cambian entre sesiones.
+
+- Orden de la lista configurable desde el icono de la barra de búsqueda.
 
 - Buscador de recetas con los filtros de Tandoor (palabras clave, ingredientes, valoración, orden).
 
@@ -16,7 +18,7 @@ Cliente Android de solo consulta para [Tandoor Recipes](https://github.com/Tando
 
 ## Qué se ha eliminado respecto a kitshn
 
-Plan de comidas, lista de la compra y su base de datos local, libros de recetas (salvo favoritas), creación, edición, borrado e importación de recetas, importación con IA, selección múltiple, enlaces públicos y envoltorio de enlaces de kitshn, registro de cocinado y valoraciones, donaciones, informes de fallo (ACRA), inicio de sesión mediante navegador integrado, pantallas de bienvenida, imágenes y vídeos, esquemas de color y fuentes propias, idiomas distintos de español e inglés, y las versiones para iOS, escritorio y web.
+Plan de comidas, lista de la compra y su base de datos local, libros de recetas (salvo favoritas), creación, edición, borrado e importación de recetas, importación con IA, selección múltiple, enlaces públicos y envoltorio de enlaces de kitshn, registro de cocinado y valoraciones, donaciones, informes de fallo (ACRA), inicio de sesión mediante navegador integrado, pantallas de bienvenida, imágenes y vídeos, esquemas de color y fuentes propias, idiomas distintos de español e inglés, los ajustes de tiempo de espera de red, la lista de licencias dentro de la app y las versiones para iOS, escritorio y web.
 
 ## Seguridad
 
@@ -59,3 +61,7 @@ Compilación local: `./gradlew :androidApp:assembleDebug` (JDK 21 y Android SDK)
 ## Licencia
 
 GPL-3.0, heredada de kitshn. Ver `LICENSE`.
+
+La app no incluye la lista de licencias de terceros. Las dependencias directas están en `gradle/libs.versions.toml` y cada una conserva su licencia: Kotlin y kotlinx, AndroidX y Jetpack Compose, Compose Multiplatform, Ktor, OkHttp, Koin, Multiplatform Settings, Kermit, Multiplatform Markdown Renderer, compose-placeholder, Human-Readable, uri-kmp, Accompanist y Material Components for Android.
+
+Contribuyentes: ver la pestaña de contribuyentes de este repositorio y la de [kitshn](https://github.com/kitshn-app/kitshn/graphs/contributors).

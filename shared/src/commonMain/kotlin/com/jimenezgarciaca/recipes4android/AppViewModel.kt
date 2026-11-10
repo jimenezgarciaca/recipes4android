@@ -2,7 +2,6 @@
 
 package com.jimenezgarciaca.recipes4android
 
-import androidx.compose.runtime.snapshotFlow
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.navigation.NavHostController
@@ -17,7 +16,6 @@ import com.jimenezgarciaca.recipes4android.ui.state.clearForeverRememberNotSavab
 import io.ktor.http.HttpStatusCode
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlin.time.Clock
@@ -107,14 +105,6 @@ class AppViewModel(
 
             session.hydrate(credentials)
             favorites.init(session.client!!)
-
-            viewModelScope.launch {
-                snapshotFlow { session.client }
-                    .combine(settings.getTandoorTimeoutSettings) { client, timeout -> client to timeout }
-                    .collect { (client, timeout) ->
-                        client?.configureTimeouts(timeout)
-                    }
-            }
 
             try {
                 session.client!!.serverSettings.current()
