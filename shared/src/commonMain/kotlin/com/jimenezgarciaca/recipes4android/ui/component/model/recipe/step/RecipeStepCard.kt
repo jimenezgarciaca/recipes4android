@@ -30,7 +30,6 @@ import androidx.compose.ui.unit.dp
 import com.jimenezgarciaca.recipes4android.api.tandoor.model.TandoorStep
 import com.jimenezgarciaca.recipes4android.api.tandoor.model.recipe.TandoorRecipe
 import com.jimenezgarciaca.recipes4android.formatDuration
-import com.jimenezgarciaca.recipes4android.isLaunchTimerHandlerImplemented
 import com.jimenezgarciaca.recipes4android.ui.component.MarkdownRichTextWithTimerDetection
 import com.jimenezgarciaca.recipes4android.ui.component.model.ingredient.IngredientsList
 import com.jimenezgarciaca.recipes4android.ui.layout.ResponsiveSideBySideLayout
@@ -105,8 +104,7 @@ fun RecipeStepCard(
                     if(step != null && step.time > 0) AssistChip(
                         modifier = Modifier.padding(top = 8.dp, end = 16.dp),
                         onClick = {
-                            if(isLaunchTimerHandlerImplemented)
-                                onStartTimer(step.time * 60, step.time * 60, stepName)
+                            onStartTimer(step.time * 60, step.time * 60, stepName)
                         },
                         leadingIcon = {
                             Icon(

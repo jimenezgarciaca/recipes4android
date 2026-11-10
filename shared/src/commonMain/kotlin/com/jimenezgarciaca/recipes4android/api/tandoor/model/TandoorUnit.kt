@@ -8,6 +8,5 @@ data class TandoorUnit(
     val name: String,
     val plural_name: String? = null,
     val description: String? = null,
-    val base_unit: String? = null,
     val open_data_slug: String? = null
 )

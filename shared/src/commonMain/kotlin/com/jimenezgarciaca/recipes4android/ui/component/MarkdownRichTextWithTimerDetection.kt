@@ -24,7 +24,6 @@ import androidx.compose.ui.unit.isSpecified
 import androidx.compose.ui.unit.sp
 import com.mikepenz.markdown.m3.Markdown
 import com.mikepenz.markdown.m3.markdownTypography
-import com.jimenezgarciaca.recipes4android.isLaunchTimerHandlerImplemented
 import com.jimenezgarciaca.recipes4android.time.TimerDetectionDefs
 import com.jimenezgarciaca.recipes4android.time.detectTimers
 import com.jimenezgarciaca.recipes4android.resources.Res
@@ -67,26 +66,22 @@ fun MarkdownRichTextWithTimerDetection(
 
     var md by remember { mutableStateOf("") }
     LaunchedEffect(markdown) {
-        if(isLaunchTimerHandlerImplemented) {
-            val defs = TimerDetectionDefs(
-                hourDefs = mutableSetOf("h", "hr", "hrs", "hour", "hours")
-                    .apply { addAll(getStringArray(Res.array.timer_detection_hour_definitions)) },
-                andDefs = mutableSetOf<String>()
-                    .apply { addAll(getStringArray(Res.array.timer_detection_and_definitions)) },
-                minuteDefs = mutableSetOf("min", "mins", "minute", "minutes")
-                    .apply { addAll(getStringArray(Res.array.timer_detection_minute_definitions)) },
-                secondDefs = mutableSetOf("s", "sec", "secs", "second", "seconds")
-                    .apply { addAll(getStringArray(Res.array.timer_detection_second_definitions)) },
-                rangeDefs = mutableSetOf<String>()
-                    .apply { addAll(getStringArray(Res.array.timer_detection_to_definitions)) },
-                rangeQualifierDefs = mutableSetOf(
-                    "about", "around", "approx", "approximately", "at most", "at least", "up to"
-                ).apply { addAll(getStringArray(Res.array.timer_detection_range_qualifier_definitions)) }
-            )
-            md = detectTimers(markdown, defs)
-        } else {
-            md = markdown
-        }
+        val defs = TimerDetectionDefs(
+            hourDefs = mutableSetOf("h", "hr", "hrs", "hour", "hours")
+                .apply { addAll(getStringArray(Res.array.timer_detection_hour_definitions)) },
+            andDefs = mutableSetOf<String>()
+                .apply { addAll(getStringArray(Res.array.timer_detection_and_definitions)) },
+            minuteDefs = mutableSetOf("min", "mins", "minute", "minutes")
+                .apply { addAll(getStringArray(Res.array.timer_detection_minute_definitions)) },
+            secondDefs = mutableSetOf("s", "sec", "secs", "second", "seconds")
+                .apply { addAll(getStringArray(Res.array.timer_detection_second_definitions)) },
+            rangeDefs = mutableSetOf<String>()
+                .apply { addAll(getStringArray(Res.array.timer_detection_to_definitions)) },
+            rangeQualifierDefs = mutableSetOf(
+                "about", "around", "approx", "approximately", "at most", "at least", "up to"
+            ).apply { addAll(getStringArray(Res.array.timer_detection_range_qualifier_definitions)) }
+        )
+        md = detectTimers(markdown, defs)
     }
 
     val markdownUriHandler = remember {

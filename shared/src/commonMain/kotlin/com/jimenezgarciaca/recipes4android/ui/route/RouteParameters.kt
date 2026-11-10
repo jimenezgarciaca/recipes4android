@@ -8,6 +8,5 @@ data class RouteParameters(
     val vm: AppViewModel,
     val bse: NavBackStackEntry,
     val onBack: (() -> Unit)? = null,
-    val pv: PaddingValues = PaddingValues(),
-    val goToMealPlanView: () -> Unit = {}
+    val pv: PaddingValues = PaddingValues()
 )

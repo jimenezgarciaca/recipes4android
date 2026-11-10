@@ -41,10 +41,6 @@ fun getDialogWindow(): Window? = (LocalView.current.parent as? DialogWindowProvi
 @Composable
 fun getActivityWindow(): Window? = LocalView.current.context.getActivityWindow()
 
-// Sin informes de fallo: no se registra nada.
-actual fun saveBreadcrumb(key: String, value: String) {
-}
-
 @Composable
 actual fun kotlinx.datetime.LocalDate.format(pattern: String): String =
     DateTimeFormatter.ofPattern(pattern).format(LocalDate.ofEpochDay(this.toEpochDays().toLong()))
@@ -81,31 +77,6 @@ actual fun KeepScreenOn() {
             keepScreenOnRequests = (keepScreenOnRequests - 1).coerceAtLeast(0)
             if(keepScreenOnRequests == 0)
                 window?.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
-        }
-    }
-}
-
-@Composable
-actual fun launchMarketPageHandler(): () -> Unit {
-    val context = LocalContext.current
-
-    return {
-        with(context) {
-            try {
-                startActivity(
-                    Intent(
-                        Intent.ACTION_VIEW,
-                        Uri.parse("market://details?id=$packageName")
-                    )
-                )
-            } catch (e: ActivityNotFoundException) {
-                startActivity(
-                    Intent(
-                        Intent.ACTION_VIEW,
-                        Uri.parse("https://play.google.com/store/apps/details?id=$packageName")
-                    )
-                )
-            }
         }
     }
 }
@@ -170,29 +141,6 @@ actual fun launchTimerHandler(
         ) {
             startTimer(it, name)
         }
-    }
-}
-
-actual val isLaunchTimerHandlerImplemented = true
-
-@Composable
-actual fun shareContentHandler(): (title: String, text: String) -> Unit {
-    val context = LocalContext.current
-
-    return { title, text ->
-        context.startActivity(
-            Intent.createChooser(Intent().apply {
-                action = Intent.ACTION_SEND
-
-                putExtra(Intent.EXTRA_TITLE, title)
-                putExtra(
-                    Intent.EXTRA_TEXT,
-                    text
-                )
-
-                type = "text/plain"
-            }, null)
-        )
     }
 }
 

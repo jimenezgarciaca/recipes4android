@@ -5,10 +5,8 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateListOf
 import com.jimenezgarciaca.recipes4android.api.tandoor.TandoorClient
 import com.jimenezgarciaca.recipes4android.api.tandoor.delete
-import com.jimenezgarciaca.recipes4android.api.tandoor.model.TandoorPagedResponse
 import com.jimenezgarciaca.recipes4android.api.tandoor.model.recipe.TandoorRecipeOverview
 import com.jimenezgarciaca.recipes4android.api.tandoor.postObject
-import com.jimenezgarciaca.recipes4android.api.tandoor.route.TandoorRecipeQueryParameters
 import com.jimenezgarciaca.recipes4android.api.tandoor.route.TandoorUser
 import com.jimenezgarciaca.recipes4android.json
 import com.jimenezgarciaca.recipes4android.removeIf
@@ -34,7 +32,6 @@ class TandoorRecipeBook(
     val entries = mutableStateListOf<TandoorRecipeBookEntry>()
 
     @Transient
-    val filterEntries = mutableStateListOf<TandoorRecipeOverview>()
 
     val entryByRecipeId: Map<Int, TandoorRecipeBookEntry> by derivedStateOf {
         entries.associateBy { it.recipe }
@@ -45,22 +42,6 @@ class TandoorRecipeBook(
         return client!!.recipeBook.listAllEntries(
             bookId = id
         )
-    }
-
-    suspend fun listFilterEntries(
-        page: Int
-    ): TandoorPagedResponse<TandoorRecipeOverview> {
-        val recipes = client!!.recipe.list(
-            page = page,
-            parameters = TandoorRecipeQueryParameters(
-                filter = filter!!.id
-            )
-        )
-
-        filterEntries.clear()
-        filterEntries.addAll(recipes.results)
-
-        return recipes
     }
 
     suspend fun createEntry(recipeId: Int): TandoorRecipeBookEntry {
@@ -106,12 +87,14 @@ class TandoorRecipeBookEntry(
     private var client: TandoorClient? = null
 
     suspend fun delete(): String {
-        // remove from entry lists
+        // primero en el servidor: si falla, la lista local no cambia
+        val status = client?.delete("/recipe-book-entry/${id}/")?.status?.value?.toString() ?: "unknown"
+
         client?.container?.recipeBook?.get(book)?.let { book ->
             book.entries.removeIf { it.id == id }
         }
 
-        return client?.delete("/recipe-book-entry/${id}/")?.status?.value?.toString() ?: "unknown"
+        return status
     }
 
     fun populate(book: TandoorRecipeBook?, client: TandoorClient?) {
@@ -119,7 +102,6 @@ class TandoorRecipeBookEntry(
         this.client = client
 
         client?.container?.recipeOverview?.get(recipe)?.let { recipe_content = it }
-        client?.container?.recipeBookEntry?.put(id, this)
 
         book?.apply {
             book_content = this

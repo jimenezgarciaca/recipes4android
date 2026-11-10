@@ -46,6 +46,7 @@ import com.jimenezgarciaca.recipes4android.api.tandoor.route.TandoorRecipeQueryP
 import com.jimenezgarciaca.recipes4android.handleTandoorRequestState
 import com.jimenezgarciaca.recipes4android.reachedBottom
 import com.jimenezgarciaca.recipes4android.resources.Res
+import com.jimenezgarciaca.recipes4android.resources.error_couldnt_connect_to_tandoor
 import com.jimenezgarciaca.recipes4android.resources.home_filter_all
 import com.jimenezgarciaca.recipes4android.resources.home_recent
 import com.jimenezgarciaca.recipes4android.resources.home_search_empty
@@ -209,8 +210,9 @@ fun HomeLayout(
                 continue
             }
 
+            val client = p.vm.tandoorClient ?: break
             extendedListRequestState.wrapRequest {
-                p.vm.tandoorClient!!.recipe.list(
+                client.recipe.list(
                     parameters = queryParameters(),
                     pageSize = RECIPE_SEARCH_PAGING_SIZE,
                     page = currentPage
@@ -230,9 +232,14 @@ fun HomeLayout(
     }
 
     wrap { pv, supportsMultiplePanes, _, onSelect ->
+        // con filtros visibles, un error al filtrar se muestra en la lista para poder
+        // quitar el filtro; sin nada que mostrar, pantalla de error completa
         LoadingErrorAlertPaneWrapper(
             pv = pv,
-            loadingState = pageLoadingState
+            loadingState = if(keywordChips.isNotEmpty() && pageLoadingState == ErrorLoadingSuccessState.ERROR)
+                ErrorLoadingSuccessState.SUCCESS
+            else
+                pageLoadingState
         ) {
             if(resultIds.isEmpty() && keywordChips.isEmpty() && pageLoadingState == ErrorLoadingSuccessState.LOADING) {
                 Box(
@@ -333,7 +340,12 @@ fun HomeLayout(
                             AnimatedContainedLoadingIndicator(visible = true)
                         } else {
                             Text(
-                                text = stringResource(Res.string.home_search_empty),
+                                text = stringResource(
+                                    if(pageLoadingState == ErrorLoadingSuccessState.ERROR)
+                                        Res.string.error_couldnt_connect_to_tandoor
+                                    else
+                                        Res.string.home_search_empty
+                                ),
                                 style = MaterialTheme.typography.bodyMedium,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 textAlign = TextAlign.Center

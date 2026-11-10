@@ -1,97 +1,94 @@
 package com.jimenezgarciaca.recipes4android
 
-import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.jimenezgarciaca.recipes4android.api.tandoor.TandoorClient
-import com.jimenezgarciaca.recipes4android.api.tandoor.TandoorRequestState
 import com.jimenezgarciaca.recipes4android.api.tandoor.TandoorRequestsError
 import com.jimenezgarciaca.recipes4android.api.tandoor.model.TandoorRecipeBook
 import com.jimenezgarciaca.recipes4android.api.tandoor.model.recipe.TandoorRecipeOverview
 import com.jimenezgarciaca.recipes4android.resources.Res
+import com.jimenezgarciaca.recipes4android.resources.favorites_book_unavailable
 import com.jimenezgarciaca.recipes4android.resources.internal_favorites_recipe_book_description
 import com.jimenezgarciaca.recipes4android.resources.internal_favorites_recipe_book_name
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import org.jetbrains.compose.resources.getString
 
+/** Marca del libro de favoritas en su descripción; se conserva la de kitshn por compatibilidad. */
 const val APP_FAVORITE_RECIPE_BOOK_DESCRIPTION_TAG = "#KTSHNFAV"
 
+/**
+ * Favoritas guardadas en un libro de recetas del servidor (se crea la primera vez).
+ */
 class FavoritesViewModel : ViewModel() {
 
     var client: TandoorClient? = null
 
+    // estado observable: al conocerse el libro, las pantallas que preguntan por
+    // favoritas se recomponen
+    private var favoritesBookId by mutableStateOf<Int?>(null)
+
+    // evita que dos búsquedas simultáneas del libro creen dos libros de favoritas
+    private val bookMutex = Mutex()
+
     fun init(client: TandoorClient) {
         this.client = client
-        viewModelScope.launch {
-            TandoorRequestState()
-                .wrapRequest { getFavoritesRecipeBook() }
-        }
+        favoritesBookId = null
+
+        viewModelScope.launch { getFavoritesRecipeBook() }
     }
 
-    private suspend fun createNewFavoritesRecipeBook(): TandoorRecipeBook {
-        return client!!.recipeBook.create(
-            name = getString(Res.string.internal_favorites_recipe_book_name),
-            description = getString(Res.string.internal_favorites_recipe_book_description) + " — " + APP_FAVORITE_RECIPE_BOOK_DESCRIPTION_TAG
-        )
-    }
+    private suspend fun getFavoritesRecipeBook(): TandoorRecipeBook? = bookMutex.withLock {
+        val client = client ?: return@withLock null
+        client.container.recipeBook[favoritesBookId]?.let { return@withLock it }
 
-    private var _favoritesBookId: Int? = null
-    private suspend fun getFavoritesRecipeBook(): TandoorRecipeBook? {
         try {
-            this.client?.container?.recipeBook?.get(_favoritesBookId)?.let {
-                return it
-            }
-
-            val recipeBooks = client?.recipeBook?.listAll()?.results ?: throw Error("COULD_NOT_FETCH_BOOKS")
-
-            var favoritesBook = recipeBooks.firstOrNull {
+            val favoritesBook = client.recipeBook.listAll().results.firstOrNull {
                 it.description.endsWith(APP_FAVORITE_RECIPE_BOOK_DESCRIPTION_TAG)
+            } ?: client.recipeBook.create(
+                name = getString(Res.string.internal_favorites_recipe_book_name),
+                description = getString(Res.string.internal_favorites_recipe_book_description) +
+                        " — " + APP_FAVORITE_RECIPE_BOOK_DESCRIPTION_TAG
+            )
+
+            try {
+                favoritesBook.listAllEntries()
+            } catch(_: TandoorRequestsError) {
             }
-            if(favoritesBook == null) favoritesBook = createNewFavoritesRecipeBook()
 
-            TandoorRequestState().wrapRequest { favoritesBook.listAllEntries() }
-            _favoritesBookId = favoritesBook.id
-
-            return favoritesBook
-        } catch(e: TandoorRequestsError) {
-            return null
+            favoritesBookId = favoritesBook.id
+            favoritesBook
+        } catch(_: TandoorRequestsError) {
+            null
         }
     }
 
-    @Composable
+    private suspend fun requireFavoritesRecipeBook(): TandoorRecipeBook =
+        getFavoritesRecipeBook() ?: throw TandoorRequestsError(
+            throwable = null,
+            response = null,
+            overrideMessage = getString(Res.string.favorites_book_unavailable)
+        )
+
+    /** Lee estado observable: usado en composición, se recompone al cambiar. */
     fun isFavorite(recipe: TandoorRecipeOverview) = isFavorite(recipeId = recipe.id)
 
-    @Composable
-    fun isFavorite(recipeId: Int): Boolean {
-        return this.client?.container?.recipeBook?.get(_favoritesBookId)
+    fun isFavorite(recipeId: Int): Boolean =
+        client?.container?.recipeBook?.get(favoritesBookId)
             ?.entryByRecipeId?.containsKey(recipeId) ?: false
-    }
 
-    fun isFavorite(recipeId: Int, isComposable: Boolean = false): Boolean {
-        return this.client?.container?.recipeBook?.get(_favoritesBookId)
-            ?.entryByRecipeId?.containsKey(recipeId) ?: false
-    }
+    suspend fun toggleFavorite(recipe: TandoorRecipeOverview) {
+        val favoritesBook = requireFavoritesRecipeBook()
+        val entry = favoritesBook.entryByRecipeId[recipe.id]
 
-    suspend fun addToFavorites(recipe: TandoorRecipeOverview) = addToFavorites(recipeId = recipe.id)
-    suspend fun addToFavorites(recipeId: Int) {
-        val favoritesBook = getFavoritesRecipeBook()
-        favoritesBook?.createEntry(recipeId)
-    }
-
-    suspend fun removeFromFavorites(recipe: TandoorRecipeOverview) =
-        removeFromFavorites(recipeId = recipe.id)
-
-    suspend fun removeFromFavorites(recipeId: Int) {
-        val favoritesBook = getFavoritesRecipeBook()
-        favoritesBook?.entryByRecipeId?.get(recipeId)?.delete()
-    }
-
-    suspend fun toggleFavorite(recipe: TandoorRecipeOverview) = toggleFavorite(recipeId = recipe.id)
-    suspend fun toggleFavorite(recipeId: Int) {
-        if(isFavorite(recipeId = recipeId, false)) {
-            removeFromFavorites(recipeId = recipeId)
+        if(entry != null) {
+            entry.delete()
         } else {
-            addToFavorites(recipeId = recipeId)
+            favoritesBook.createEntry(recipe.id)
         }
     }
 
@@ -106,14 +103,6 @@ class FavoritesViewModel : ViewModel() {
         } catch(_: TandoorRequestsError) {
         }
         return book
-    }
-
-    fun getFavoritesRecipeBookIdSync(): Int {
-        return _favoritesBookId ?: -1
-    }
-
-    suspend fun getFavoritesRecipeBookId(): Int {
-        return getFavoritesRecipeBook()?.id ?: -1
     }
 
 }

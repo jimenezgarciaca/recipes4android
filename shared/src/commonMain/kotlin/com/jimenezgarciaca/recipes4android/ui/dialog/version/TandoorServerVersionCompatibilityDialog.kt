@@ -18,7 +18,6 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -42,7 +41,6 @@ import org.jetbrains.compose.resources.stringResource
 fun TandoorServerVersionCompatibilityDialog(
     vm: AppViewModel,
     shown: Boolean = false,
-    autoDisplay: Boolean = true,
     onDismiss: () -> Unit = {}
 ) {
     val sheetState = rememberModalBottomSheetState()
@@ -58,9 +56,7 @@ fun TandoorServerVersionCompatibilityDialog(
 
     var mShown by remember { mutableStateOf(false) }
 
-    val latestVersionCheck by vm.settings.getLatestVersionCheck.collectAsState(initial = null)
     LaunchedEffect(
-        latestVersionCheck,
         vm.tandoorClient,
         vm.tandoorClient?.container?.serverSettings
     ) {
@@ -72,15 +68,6 @@ fun TandoorServerVersionCompatibilityDialog(
 
         currentVersion = mCurrentVersion
         compatibilityState = mCompatibilityState
-
-        if(autoDisplay) {
-            if(mCompatibilityState == TandoorServerVersionCompatibilityState.FULL_COMPATIBILITY) return@LaunchedEffect
-            if(latestVersionCheck == null) return@LaunchedEffect
-            if(latestVersionCheck == vm.tandoorClient?.container?.serverSettings?.version) return@LaunchedEffect
-
-            mShown = true
-            sheetState.expand()
-        }
     }
 
     LaunchedEffect(shown) {
@@ -99,8 +86,6 @@ fun TandoorServerVersionCompatibilityDialog(
 
     fun dismiss() {
         coroutineScope.launch {
-            vm.settings.setLatestVersionCheck(currentVersion!!)
-
             if(compatibilityState?.disableDismiss == true) {
                 sheetState.expand()
             } else {

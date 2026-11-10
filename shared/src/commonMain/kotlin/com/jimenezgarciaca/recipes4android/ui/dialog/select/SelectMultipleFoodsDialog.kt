@@ -41,7 +41,6 @@ import com.jimenezgarciaca.recipes4android.api.tandoor.TandoorRequestState
 import com.jimenezgarciaca.recipes4android.session.TandoorSession
 import com.jimenezgarciaca.recipes4android.ui.component.alert.FullSizeAlertPane
 import com.jimenezgarciaca.recipes4android.ui.component.input.AlwaysDockedSearchBar
-import com.jimenezgarciaca.recipes4android.ui.component.input.iosKeyboardWorkaround.InputFieldWithIOSKeyboardWorkaround
 import com.jimenezgarciaca.recipes4android.ui.layout.ResponsiveSideBySideLayout
 import com.jimenezgarciaca.recipes4android.ui.modifier.fullWidthAlertDialogPadding
 import com.jimenezgarciaca.recipes4android.resources.Res
@@ -244,7 +243,7 @@ fun FoodSearchBar(
             dividerColor = Color.Transparent
         ),
         inputField = {
-            SearchBarDefaults.InputFieldWithIOSKeyboardWorkaround(
+            SearchBarDefaults.InputField(
                 query = query,
                 onQueryChange = { query = it },
                 onSearch = {

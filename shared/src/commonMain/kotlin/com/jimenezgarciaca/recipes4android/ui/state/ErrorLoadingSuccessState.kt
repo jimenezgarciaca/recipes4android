@@ -17,24 +17,5 @@ fun rememberErrorLoadingSuccessState(
 enum class ErrorLoadingSuccessState {
     LOADING,
     ERROR,
-    SUCCESS;
-
-    fun <T> nullWhenLoading(v: T): T? {
-        if(this == LOADING) return null
-        return v
-    }
-
-    fun combine(state: ErrorLoadingSuccessState): ErrorLoadingSuccessState {
-        for(value in entries)
-            if(this == value || state == value) return value
-
-        return LOADING
-    }
-
-    companion object {
-        fun bool(value: Boolean): ErrorLoadingSuccessState {
-            if(value) return SUCCESS
-            return LOADING
-        }
-    }
+    SUCCESS
 }

@@ -87,7 +87,6 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import co.touchlab.kermit.Logger
 import com.eygraber.uri.Uri
-import com.jimenezgarciaca.recipes4android.Platforms
 import com.jimenezgarciaca.recipes4android.api.tandoor.TandoorClient
 import com.jimenezgarciaca.recipes4android.api.tandoor.TandoorCredentials
 import com.jimenezgarciaca.recipes4android.api.tandoor.TandoorCredentialsCustomHeader
@@ -96,7 +95,6 @@ import com.jimenezgarciaca.recipes4android.api.tandoor.TandoorRequestState
 import com.jimenezgarciaca.recipes4android.api.tandoor.TandoorRequestStateState
 import com.jimenezgarciaca.recipes4android.api.tandoor.TandoorRequestsError
 import com.jimenezgarciaca.recipes4android.api.tandoor.rememberTandoorRequestState
-import com.jimenezgarciaca.recipes4android.platformDetails
 import com.jimenezgarciaca.recipes4android.ui.component.HorizontalDividerWithLabel
 import com.jimenezgarciaca.recipes4android.ui.component.buttons.LoadingMediumExtendedFloatingActionButton
 import com.jimenezgarciaca.recipes4android.ui.route.RouteParameters
@@ -129,7 +127,6 @@ import com.jimenezgarciaca.recipes4android.resources.error_outdated_v1_instance
 import com.jimenezgarciaca.recipes4android.resources.onboarding_sign_in_custom_header_duplicate
 import com.jimenezgarciaca.recipes4android.resources.onboarding_sign_in_error_client_certificate_required
 import com.jimenezgarciaca.recipes4android.resources.onboarding_sign_in_error_instance_not_reachable
-import com.jimenezgarciaca.recipes4android.resources.onboarding_sign_in_error_instance_not_reachable_local_network_hint
 import com.jimenezgarciaca.recipes4android.resources.onboarding_sign_in_error_sign_in_failed
 import com.jimenezgarciaca.recipes4android.resources.onboarding_sign_in_hint_credentials_required
 import com.jimenezgarciaca.recipes4android.resources.onboarding_sign_in_mtls_required_dialog_description
@@ -394,16 +391,7 @@ fun RouteOnboardingSignIn(
                             } else if (instanceUrlV1Error) {
                                 Text(stringResource(Res.string.error_outdated_v1_instance))
                             } else {
-                                Text(
-                                    buildString {
-                                        append(stringResource(Res.string.onboarding_sign_in_error_instance_not_reachable))
-
-                                        if (platformDetails.platform == Platforms.IOS) {
-                                            append("\n\n")
-                                            append(stringResource(Res.string.onboarding_sign_in_error_instance_not_reachable_local_network_hint))
-                                        }
-                                    }
-                                )
+                                Text(stringResource(Res.string.onboarding_sign_in_error_instance_not_reachable))
                             }
                         },
 

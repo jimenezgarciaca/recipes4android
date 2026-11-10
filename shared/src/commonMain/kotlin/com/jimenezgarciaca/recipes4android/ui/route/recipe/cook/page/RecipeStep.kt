@@ -43,7 +43,6 @@ import com.jimenezgarciaca.recipes4android.api.tandoor.model.TandoorStep
 import com.jimenezgarciaca.recipes4android.api.tandoor.model.recipe.TandoorRecipe
 import com.jimenezgarciaca.recipes4android.api.tandoor.rememberTandoorRequestState
 import com.jimenezgarciaca.recipes4android.formatDuration
-import com.jimenezgarciaca.recipes4android.isLaunchTimerHandlerImplemented
 import com.jimenezgarciaca.recipes4android.launchTimerHandler
 import com.jimenezgarciaca.recipes4android.ui.TandoorRequestErrorHandler
 import com.jimenezgarciaca.recipes4android.ui.component.MarkdownRichTextWithTimerDetection
@@ -181,8 +180,7 @@ fun RouteRecipeCookPageStep(
             if(step.time > 0) AssistChip(
                 modifier = Modifier.padding(start = 16.dp, end = 16.dp),
                 onClick = {
-                    if(isLaunchTimerHandlerImplemented)
-                        launchTimerHandler(step.time * 60, step.time * 60, step.name)
+                    launchTimerHandler(step.time * 60, step.time * 60, step.name)
                 },
                 leadingIcon = {
                     Icon(

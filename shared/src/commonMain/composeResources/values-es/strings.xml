@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="action_close">Cerrar</string>
-    <string name="common_error_report">Reporte de errores</string>
     <string name="action_continue">Continuar</string>
     <string name="action_add">Agregar</string>
     <string name="action_remove">Remover</string>
@@ -43,7 +42,6 @@
     <string name="expand_more">Expandir más</string>
     <string name="home_search_empty">Todo Tandoor fue examinado y no se encontró una receta que concuerde.</string>
     <string name="internal_favorites_recipe_book_description">Recetas favoritas</string>
-    <string name="onboarding_sign_in_error_instance_not_reachable_sso_hint">Puedes intentar «Iniciar sesión usando el navegador web» si estás usando SSO.</string>
     <string name="recipe_book_empty">Aún no se han agregado recetas a este recetario.</string>
     <string name="recipe_cook_done_title">Bon appétit 🤌</string>
     <string name="recipe_not_found">Esta receta no pudo ser encontrada.</string>
@@ -58,9 +56,7 @@
     <string name="search_tags">Buscar etiquetas</string>
     <string name="search_tags_filter_empty">Selecciona las etiquetas que deseas buscar.</string>
     <string name="settings_section_about_description">Información acerca de esta aplicación</string>
-    <string name="settings_section_about_item_freepik">Origen del ícono de la aplicación</string>
     <string name="settings_section_about_label">Acerca de</string>
-    <string name="settings_section_appearance_label">Apariencia</string>
     <string name="settings_section_behavior_description">Opciones de visualización de recetas</string>
     <string name="settings_section_behavior_label">Recetas</string>
     <string name="settings_section_behavior_properties_show_fractional_values_label">Valores de fracción para propiedades personalizadas</string>
@@ -107,7 +103,6 @@
     <string name="onboarding_sign_in_title">Iniciar sesión en Tandoor</string>
     <string name="search_ingredients_filter_empty">Selecciona los ingredientes que quieras buscar.</string>
     <string name="recipe_step_timer_created">El temporizador ha sido creado.</string>
-    <string name="settings_section_appearance_description">Cambiar el esquema de colores y la tematización dinámica</string>
     <string name="search_tags_filter">Filtrar por etiquetas</string>
     <string name="tandoor_compatibility_incompatible_label">Incompatible</string>
     <string name="settings_section_behavior_ingredients_show_fractional_values_label">Valores de fracción para los ingredientes</string>
@@ -139,4 +134,5 @@
     <string name="settings_section_server_mtls_remove">Quitar certificado</string>
     <string name="settings_section_server_mtls_remove_dialog_title">¿Quitar el certificado de cliente?</string>
     <string name="settings_section_server_mtls_remove_dialog_description">Se quitará el certificado de cliente y la conexión con el servidor dejará de usar TLS mutuo.</string>
+    <string name="favorites_book_unavailable">No se pudo acceder al libro de favoritas del servidor</string>
 </resources>

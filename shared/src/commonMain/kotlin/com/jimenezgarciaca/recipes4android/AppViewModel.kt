@@ -1,5 +1,3 @@
-@file:OptIn(ExperimentalTime::class)
-
 package com.jimenezgarciaca.recipes4android
 
 import androidx.lifecycle.ViewModel
@@ -10,38 +8,16 @@ import com.jimenezgarciaca.recipes4android.api.tandoor.TandoorClient
 import com.jimenezgarciaca.recipes4android.api.tandoor.TandoorCredentials
 import com.jimenezgarciaca.recipes4android.api.tandoor.TandoorRequestsError
 import com.jimenezgarciaca.recipes4android.session.TandoorSession
-import com.jimenezgarciaca.recipes4android.ui.route.main.clearRememberAlternateNavController
 import com.jimenezgarciaca.recipes4android.ui.state.clearForeverRememberMutableStateList
 import com.jimenezgarciaca.recipes4android.ui.state.clearForeverRememberNotSavable
 import io.ktor.http.HttpStatusCode
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
-import kotlin.time.Clock
-import kotlin.time.ExperimentalTime
-
-/**
- * Runtime-only parameters for [AppViewModel] (callbacks supplied by the UI
- * layer). Passed via `parametersOf(...)` when resolving the VM.
- */
-data class AppViewModelArgs(
-    /** Called before potential onboarding. Aborts onboarding if `true` is returned. */
-    val onBeforeCredentialsCheck: (credentials: TandoorCredentials?) -> Boolean = { false },
-
-    /** Called after onboarding checks and completed onboarding. */
-    val onLaunched: () -> Unit = { }
-)
 
 class AppViewModel(
     val settings: SettingsViewModel,
-    private val session: TandoorSession,
-
-    val onBeforeCredentialsCheck: (credentials: TandoorCredentials?) -> Boolean = { false },
-    val onLaunched: () -> Unit = { }
+    private val session: TandoorSession
 ) : ViewModel() {
-
-    var isTest: Boolean = false
 
     var navHostController: NavHostController? = null
     var mainSubNavHostController: NavHostController? = null
@@ -77,23 +53,14 @@ class AppViewModel(
         }
     }
 
-    private var initTime = 0L
     private var initComplete = false
 
     fun init() {
         if(initComplete) return
         initComplete = true
 
-        initTime = Clock.System.now()
-            .toEpochMilliseconds()
-
         viewModelScope.launch {
-            if(settings.getFirstRunTime.first() == -1L)
-                settings.setFirstRunTime()
-
             val credentials = session.loadPersistedCredentials()
-            if(onBeforeCredentialsCheck(credentials)) return@launch
-
             if(credentials == null) {
                 navHostController!!.navigate("onboarding/signIn") {
                     popUpTo("main") {
@@ -123,39 +90,27 @@ class AppViewModel(
             } catch(e: Exception) {
                 Logger.e("AppViewModel.kt", e)
             }
-
-            onLaunched()
         }
     }
 
     fun navigateTo(mainRoute: String, subRoute: String? = null) {
-        if(!navHostController?.currentDestination?.route.equals(mainRoute))
-            navHostController?.navigate(mainRoute)
+        // volver a la ruta si ya está en la pila, en vez de apilar otra copia
+        if(navHostController?.currentDestination?.route != mainRoute) {
+            if(navHostController?.popBackStack(mainRoute, inclusive = false) != true)
+                navHostController?.navigate(mainRoute)
+        }
 
         if(subRoute == null) return
 
-        if(!mainSubNavHostController?.currentDestination?.route.equals(subRoute))
-            mainSubNavHostController?.navigate(subRoute)
-    }
-
-    // reset app and cached/saved objects — used for example for changing spaces
-    fun refreshApp() {
-        viewModelScope.launch {
-            uiState.blockUI = true
-            delay(250)
-
-            clearForeverRememberNotSavable()
-            clearForeverRememberMutableStateList()
-            clearRememberAlternateNavController()
-
-            delay(250)
-            uiState.blockUI = false
-        }
+        if(mainSubNavHostController?.currentDestination?.route != subRoute)
+            mainSubNavHostController?.navigate(subRoute) {
+                popUpTo("home")
+                launchSingleTop = true
+            }
     }
 
     fun signIn(client: TandoorClient, credentials: TandoorCredentials) {
         session.signIn(client, credentials)
-        settings.setOnboardingCompleted(true)
         favorites.init(client)
 
         navHostController?.navigate("main") {
@@ -168,11 +123,20 @@ class AppViewModel(
     /** Replace the active session credentials without re-running onboarding. */
     fun updateCredentials(credentials: TandoorCredentials) {
         session.updateCredentials(credentials)
+        session.client?.let { favorites.init(it) }
+
+        // las cachés de pantalla apuntan a objetos del cliente anterior
+        clearForeverRememberNotSavable()
+        clearForeverRememberMutableStateList()
     }
 
     fun signOut() {
-        settings.setOnboardingCompleted(false)
         session.signOut()
+
+        // el proceso puede seguir vivo tras cerrar la actividad: sin esto, el inicio
+        // mostraría los resultados en caché de la sesión anterior
+        clearForeverRememberNotSavable()
+        clearForeverRememberMutableStateList()
     }
 
 }

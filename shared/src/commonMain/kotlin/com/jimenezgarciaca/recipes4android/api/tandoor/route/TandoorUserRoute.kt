@@ -9,8 +9,6 @@ import kotlinx.serialization.Serializable
 data class TandoorUser(
     val id: Int,
     val username: String = "",
-    val first_name: String? = "",
-    val last_name: String? = "",
     val display_name: String = ""
 )
 

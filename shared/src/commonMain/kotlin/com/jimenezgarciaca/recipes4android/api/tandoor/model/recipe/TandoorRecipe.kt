@@ -36,22 +36,18 @@ class TandoorRecipe(
     val updated_at: String,
     val source_url: String? = null,
     val internal: Boolean,
-    val show_ingredient_overview: Boolean = true,
     val properties: List<TandoorRecipeProperty>,
     @SerialName("food_properties")
     val foodPropertiesRaw: JsonObject,
     val servings: Int,
     // lower or equal than 32 characters
     val servings_text: String,
-    val file_path: String = "",
     val private: Boolean = false,
     val rating: Double? = null,
     val last_cooked: String? = null,
     val new: Boolean = false,
     val recent: String? = null
 ) {
-
-    var destroyed = false
 
     private var hideIngredientAllocationWarning by mutableStateOf(false)
 
@@ -73,13 +69,6 @@ class TandoorRecipe(
 
     @Transient
     var client: TandoorClient? = null
-
-    suspend fun fetchSteps(): TandoorRecipe {
-        val newRecipe = client!!.recipe.retrieve(id = id)
-        steps.clear()
-        steps.addAll(newRecipe.steps)
-        return this
-    }
 
     fun sortSteps(): List<TandoorStep> {
         if(steps.firstOrNull { it.order != 0 } == null) return steps

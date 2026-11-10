@@ -40,7 +40,6 @@ import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import com.jimenezgarciaca.recipes4android.BackHandler
-import com.jimenezgarciaca.recipes4android.ui.IOSBackGestureHandler
 import com.jimenezgarciaca.recipes4android.ui.state.rememberForeverListDetailPaneScaffoldNavigation
 import com.jimenezgarciaca.recipes4android.resources.Res
 import com.jimenezgarciaca.recipes4android.resources.app_name
@@ -175,17 +174,7 @@ fun AppListDetailPaneScaffold(
                     .background(MaterialTheme.colorScheme.background)
                     .preferredWidth(600.dp)
             ) {
-                IOSBackGestureHandler(
-                    isEnabled = !supportsMultiplePanes && navigator.canNavigateBack(),
-                    onBack = {
-                        coroutineScope.launch {
-                            listPaneAnim.snapTo(1f)
-                            detailPaneAnim.animateTo(0f, tween(200))
-
-                            navigator.navigateBack()
-                        }
-                    }
-                ) {
+                Box(Modifier.fillMaxSize()) {
                     if(currentSelection != null) {
                         Column(
                             Modifier

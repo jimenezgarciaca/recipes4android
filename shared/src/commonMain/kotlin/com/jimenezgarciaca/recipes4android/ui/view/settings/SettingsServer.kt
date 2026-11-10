@@ -257,8 +257,7 @@ fun ViewSettingsServer(
 
         TandoorServerVersionCompatibilityDialog(
             vm = p.vm,
-            shown = showVersionCompatibilityBottomSheet,
-            autoDisplay = false
+            shown = showVersionCompatibilityBottomSheet
         ) {
             showVersionCompatibilityBottomSheet = false
         }

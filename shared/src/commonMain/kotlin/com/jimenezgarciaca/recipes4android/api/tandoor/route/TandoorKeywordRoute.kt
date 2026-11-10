@@ -5,17 +5,8 @@ import com.jimenezgarciaca.recipes4android.api.tandoor.getObject
 import com.jimenezgarciaca.recipes4android.api.tandoor.model.TandoorKeyword
 import com.jimenezgarciaca.recipes4android.api.tandoor.model.TandoorPagedResponse
 import com.jimenezgarciaca.recipes4android.json
-import kotlinx.serialization.Serializable
 
 private const val PATH = "keyword/"
-
-@Serializable
-data class TandoorKeywordRouteListResponse(
-    val count: Int,
-    val next: String?,
-    val previous: String?,
-    val results: List<TandoorKeyword>
-)
 
 class TandoorKeywordRoute(client: TandoorClient) : TandoorBaseRoute(client) {
 
@@ -38,18 +29,6 @@ class TandoorKeywordRoute(client: TandoorClient) : TandoorBaseRoute(client) {
         return response
     }
 
-    suspend fun listAll(
-        updatedAt: String? = null,
-        onPageReceived: (suspend (List<TandoorKeyword>) -> Boolean)? = null,
-        ): TandoorPagedResponse<TandoorKeyword> = listAllPages<TandoorKeyword>(
-        path = "food/",
-        pageSize = 200,
-        extraParams = listOf("updated_at" to updatedAt),
-    ) { page ->
-        page.forEach { cache(it) }
-        onPageReceived?.invoke(page) ?: false
-    }
-
 
     suspend fun retrieve(
         id: Int
@@ -65,7 +44,6 @@ class TandoorKeywordRoute(client: TandoorClient) : TandoorBaseRoute(client) {
 
     private fun cache(keyword: TandoorKeyword) {
         client.container.keyword[keyword.id] = keyword
-        client.container.keywordByName[keyword.name.lowercase()] = keyword
     }
 
 }

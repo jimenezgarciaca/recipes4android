@@ -6,7 +6,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
-import com.jimenezgarciaca.recipes4android.api.tandoor.TandoorClient
 
 class UiStateLink<T> {
 
@@ -30,19 +29,10 @@ class UiStateLink<T> {
 
 class UiStateModel : ViewModel() {
 
-    var blockUI by mutableStateOf(false)
-
-    var isInForeground by mutableStateOf(true)
-
     var userDisplayName by mutableStateOf("")
 
-    var importRecipeUrl = UiStateLink<String>()
     var searchKeyword = UiStateLink<Int>()
     var searchCreatedBy = UiStateLink<Int>()
     var viewRecipe = UiStateLink<Int>()
-
-    var shareClient: TandoorClient? = null
-
-    var iosIsSubscribed by mutableStateOf(false)
 
 }

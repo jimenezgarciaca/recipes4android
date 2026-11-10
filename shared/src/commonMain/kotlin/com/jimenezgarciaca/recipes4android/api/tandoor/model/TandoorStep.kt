@@ -17,18 +17,12 @@ import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.Transient
 import kotlinx.serialization.json.JsonArray
-import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.decodeFromJsonElement
-import kotlinx.serialization.json.int
-import kotlinx.serialization.json.jsonObject
-import kotlinx.serialization.json.jsonPrimitive
 
 @Serializable
 data class TandoorStepFile(
     val id: Int,
     val name: String,
-    val file_download: String,
-    val preview: String
 )
 
 @Serializable
@@ -48,8 +42,6 @@ class TandoorStep(
     var show_ingredients_table: Boolean = true
 ) {
 
-    var _destroyed by mutableStateOf(false)
-
     @Transient
     var ingredients = mutableListOf<TandoorIngredient>()
 
@@ -59,12 +51,6 @@ class TandoorStep(
 
     @Transient
     var client: TandoorClient? = null
-
-    fun getRawIngredientById(id: Int): JsonObject? {
-        return ingredientsRaw.firstOrNull {
-            it.jsonObject.getValue("id").jsonPrimitive.int == id
-        }?.jsonObject
-    }
 
     suspend fun fetchStepRecipe(): TandoorRecipe? {
         if(step_recipe == null) return null

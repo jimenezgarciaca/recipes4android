@@ -47,7 +47,6 @@ kotlin {
             implementation(libs.runtime)
             implementation(libs.foundation)
             implementation(libs.components.resources)
-            implementation(libs.ui.tooling.preview)
             implementation(libs.lifecycle.viewmodel.compose)
 
             implementation(libs.compose.material.expressive)
@@ -60,9 +59,6 @@ kotlin {
             implementation(libs.kotlinx.coroutines.core)
 
             implementation(libs.ktor.client.core)
-            implementation(libs.ktor.client.content.negotiation)
-            implementation(libs.ktor.client.serialization)
-            implementation(libs.ktor.client.logging)
 
             implementation(libs.androidx.lifecycle.viewmodel)
             implementation(libs.androidx.lifecycle.runtime.compose)
@@ -103,17 +99,11 @@ kotlin {
 
                 implementation(libs.androidx.ui.android)
 
-                implementation(libs.material)
-
                 api(project.dependencies.platform(libs.koin.bom))
                 api(libs.koin.android)
             }
         }
     }
-}
-
-dependencies {
-    androidRuntimeClasspath(libs.ui.tooling)
 }
 
 compose.resources {

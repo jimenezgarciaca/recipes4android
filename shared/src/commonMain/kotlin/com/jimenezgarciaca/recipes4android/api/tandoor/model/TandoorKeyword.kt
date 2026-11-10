@@ -8,7 +8,6 @@ data class TandoorKeyword(
     val name: String,
     val label: String = "",
     val description: String? = "",
-    val numchild: Int = 0,
     val created_at: String,
     val updated_at: String,
     val full_name: String = ""

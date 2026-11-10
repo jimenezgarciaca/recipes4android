@@ -1,7 +1,6 @@
 package com.jimenezgarciaca.recipes4android.di
 
 import com.jimenezgarciaca.recipes4android.AppViewModel
-import com.jimenezgarciaca.recipes4android.AppViewModelArgs
 import com.jimenezgarciaca.recipes4android.SettingsViewModel
 import com.jimenezgarciaca.recipes4android.session.TandoorSession
 import kotlinx.coroutines.CoroutineScope
@@ -39,12 +38,10 @@ private val sessionModule = module {
 }
 
 private val viewModelModule = module {
-    viewModel { (args: AppViewModelArgs) ->
+    viewModel {
         AppViewModel(
             settings = get(),
-            session = get(),
-            onBeforeCredentialsCheck = args.onBeforeCredentialsCheck,
-            onLaunched = args.onLaunched,
+            session = get()
         )
     }
 }

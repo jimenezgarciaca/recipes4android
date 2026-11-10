@@ -25,13 +25,6 @@ import com.jimenezgarciaca.recipes4android.api.tandoor.model.TandoorIngredient
 import com.jimenezgarciaca.recipes4android.ui.modifier.loadingPlaceHolder
 import com.jimenezgarciaca.recipes4android.ui.state.ErrorLoadingSuccessState
 
-enum class IngredientItemPosition {
-    TOP,
-    BETWEEN,
-    BOTTOM,
-    SINGULAR
-}
-
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun IngredientItem(

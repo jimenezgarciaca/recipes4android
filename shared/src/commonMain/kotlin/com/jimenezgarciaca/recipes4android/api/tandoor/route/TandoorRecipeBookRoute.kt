@@ -38,28 +38,6 @@ class TandoorRecipeBookRoute(client: TandoorClient) : TandoorBaseRoute(client) {
         return recipeBook
     }
 
-    suspend fun list(
-        query: String? = null,
-        page: Int = 1,
-        pageSize: Int? = null
-    ): TandoorPagedResponse<TandoorRecipeBook> {
-        val response = listPage<TandoorRecipeBook>(
-            path = PATH,
-            page = page,
-            pageSize = pageSize,
-            query = query,
-            extraParams = listOf(
-                // TODO visit this again once implemented the repo
-                "order_direction" to "asc",
-                "order_field" to "id",
-            )
-        )
-
-        response.results.forEach { it.populate(client) }
-
-        return response
-    }
-
     suspend fun listAll(
         query: String? = null,
         onPageReceived: (suspend (List<TandoorRecipeBook>) -> Boolean)? = null,
@@ -70,31 +48,6 @@ class TandoorRecipeBookRoute(client: TandoorClient) : TandoorBaseRoute(client) {
     ) { page ->
         page.forEach { it.populate(client) }
         onPageReceived?.invoke(page) ?: false
-    }
-
-    suspend fun listEntries(
-        bookId: Int?,
-        recipeId: Int? = null,
-        page: Int = 1,
-        pageSize: Int? = null
-    ): TandoorPagedResponse<TandoorRecipeBookEntry> {
-        val extraParams = buildList {
-            if (bookId != null) add("book" to bookId.toString())
-            if (recipeId != null) add("recipe" to recipeId.toString())
-        }
-
-        val response = listPage<TandoorRecipeBookEntry>(
-            path = ENTRY_PATH,
-            page = page,
-            pageSize = pageSize,
-            extraParams = extraParams
-        )
-
-        client.container.recipeBook[bookId]?.apply {
-            response.results.forEach { it.populate(this, client) }
-        }
-
-        return response
     }
 
     suspend fun listAllEntries(

@@ -52,7 +52,6 @@ import com.jimenezgarciaca.recipes4android.reachedBottom
 import com.jimenezgarciaca.recipes4android.removeIf
 import com.jimenezgarciaca.recipes4android.ui.component.alert.FullSizeAlertPane
 import com.jimenezgarciaca.recipes4android.ui.component.input.AlwaysDockedSearchBar
-import com.jimenezgarciaca.recipes4android.ui.component.input.iosKeyboardWorkaround.InputFieldWithIOSKeyboardWorkaround
 import com.jimenezgarciaca.recipes4android.ui.component.loading.LazyListAnimatedContainedLoadingIndicator
 import com.jimenezgarciaca.recipes4android.ui.layout.ResponsiveSideBySideLayout
 import com.jimenezgarciaca.recipes4android.ui.modifier.fullWidthAlertDialogPadding
@@ -325,7 +324,7 @@ fun KeywordSearchBar(
             dividerColor = Color.Transparent
         ),
         inputField = {
-            SearchBarDefaults.InputFieldWithIOSKeyboardWorkaround(
+            SearchBarDefaults.InputField(
                 query = query,
                 onQueryChange = { query = it },
                 onSearch = {

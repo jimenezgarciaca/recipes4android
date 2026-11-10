@@ -11,13 +11,11 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.ErrorOutline
-import androidx.compose.material.icons.rounded.Share
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -31,9 +29,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.jimenezgarciaca.recipes4android.api.tandoor.TandoorRequestState
 import com.jimenezgarciaca.recipes4android.api.tandoor.TandoorRequestStateState
-import com.jimenezgarciaca.recipes4android.crash.crashReportHandler
 import com.jimenezgarciaca.recipes4android.resources.Res
-import com.jimenezgarciaca.recipes4android.resources.action_share
 import com.jimenezgarciaca.recipes4android.resources.common_okay
 import com.jimenezgarciaca.recipes4android.resources.error
 import com.jimenezgarciaca.recipes4android.resources.error_request
@@ -54,8 +50,6 @@ fun TandoorRequestErrorDialog(
     }
 
     if(!shown) return
-
-    val crashReportHandler = crashReportHandler()
 
     AlertDialog(
         onDismissRequest = {
@@ -119,19 +113,6 @@ fun TandoorRequestErrorDialog(
                         }
                     }
                 }
-            }
-        },
-        dismissButton = {
-            if(crashReportHandler != null) IconButton(
-                onClick = {
-                    state.error?.let { crashReportHandler(it.throwable ?: it) }
-                },
-            ) {
-                Icon(
-                    imageVector = Icons.Rounded.Share,
-                    contentDescription = stringResource(Res.string.action_share),
-                    tint = MaterialTheme.colorScheme.onErrorContainer
-                )
             }
         },
         confirmButton = {

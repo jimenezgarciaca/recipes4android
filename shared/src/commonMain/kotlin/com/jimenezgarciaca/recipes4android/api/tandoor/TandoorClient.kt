@@ -6,8 +6,6 @@ import com.jimenezgarciaca.recipes4android.api.tandoor.route.TandoorKeywordRoute
 import com.jimenezgarciaca.recipes4android.api.tandoor.route.TandoorRecipeBookRoute
 import com.jimenezgarciaca.recipes4android.api.tandoor.route.TandoorRecipeRoute
 import com.jimenezgarciaca.recipes4android.api.tandoor.route.TandoorServerSettingsRoute
-import com.jimenezgarciaca.recipes4android.api.tandoor.route.TandoorStepRoute
-import com.jimenezgarciaca.recipes4android.api.tandoor.route.TandoorUnitRoute
 import com.jimenezgarciaca.recipes4android.api.tandoor.route.TandoorUserPreferenceRoute
 import com.jimenezgarciaca.recipes4android.api.tandoor.route.TandoorUserRoute
 import com.jimenezgarciaca.recipes4android.isTlsException
@@ -18,11 +16,8 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.SerializationException
 
-@Serializable
-data class TandoorTimeoutSettings(
-    val shortTimeout: Long = 10000L,
-    val longTimeout: Long = 60000L
-)
+/** Tiempo máximo de conexión, petición y socket. */
+private const val TANDOOR_REQUEST_TIMEOUT_MS = 10_000L
 
 @Serializable
 data class TandoorCredentialsCustomHeader(
@@ -51,8 +46,7 @@ data class TandoorCredentials(
 )
 
 class TandoorClient(
-    val credentials: TandoorCredentials,
-    val timeoutSettings: TandoorTimeoutSettings = TandoorTimeoutSettings()
+    val credentials: TandoorCredentials
 ) {
 
     var certificateRequested: Boolean = false
@@ -61,11 +55,7 @@ class TandoorClient(
     /** `true` when the last connection failure was a cert error */
     val needsClientCertificate: Boolean get() = certificateRequested || tlsHandshakeFailed
 
-    val httpClient = createTandoorHttpClient(credentials, timeoutSettings.shortTimeout) {
-        certificateRequested = true
-    }
-
-    val longHttpClient = createTandoorHttpClient(credentials, timeoutSettings.longTimeout) {
+    val httpClient = createTandoorHttpClient(credentials, TANDOOR_REQUEST_TIMEOUT_MS) {
         certificateRequested = true
     }
 
@@ -90,8 +80,6 @@ class TandoorClient(
     val food = TandoorFoodRoute(this)
     val recipe = TandoorRecipeRoute(this)
     val recipeBook = TandoorRecipeBookRoute(this)
-    val step = TandoorStepRoute(this)
-    val unit = TandoorUnitRoute(this)
     val user = TandoorUserRoute(this)
     val userPreference = TandoorUserPreferenceRoute(this)
 

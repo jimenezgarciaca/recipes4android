@@ -51,66 +51,27 @@ data class TandoorRecipeQueryParameters(
     val query: String? = null,
     val new: Boolean? = null,
     val random: Boolean? = null,
-    // Collection filters (map to repeated query params like keywords_and=1&keywords_and=2)
+    // filtros de colección: keywords=1&keywords=2 (o keywords_and=… si se exigen todas)
     val keywords: List<Int>? = null,
     val keywordsAnd: Boolean = false,
-    val keywordsAndNot: List<Int>? = null,
-    val keywordsOr: List<Int>? = null,
-    val keywordsOrNot: List<Int>? = null,
     val foods: List<Int>? = null,
     val foodsAnd: Boolean = false,
-    val foodsAndNot: List<Int>? = null,
-    val foodsOr: List<Int>? = null,
-    val foodsOrNot: List<Int>? = null,
-    val books: List<Int>? = null,
-    val booksAnd: Boolean = false,
-    val booksAndNot: List<Int>? = null,
-    val booksOr: List<Int>? = null,
-    val booksOrNot: List<Int>? = null,
     val createdBy: TandoorUser? = null,
     val rating: Int? = null,
-    val ratingGte: Int? = null,
-    val ratingLte: Int? = null,
-    val timescooked: Int? = null,
-    val timesCookedGte: Int? = null,
-    val timesCookedLte: Int? = null,
-    var sortOrder: TandoorRecipeQueryParametersSortOrder? = null,
-    val filter: Int? = null,
-    val createdAt: String? = null,
-    val createdAtGte: String? = null,
-    val createdAtLte: String? = null,
-    val updatedAt: String? = null,
-    val updatedAtGte: String? = null,
-    val updatedAtLte: String? = null,
-    val cookedAtGte: String? = null,
-    val cookedAtLte: String? = null,
-    val viewedAtGte: String? = null,
-    val viewedAtLte: String? = null,
-    val includeChildren: Boolean? = null,
-    val internal: Boolean? = null,
-    val makeNow: Boolean? = null,
-    val numRecent: Int? = null,
-    val units: List<Int>? = null,
+    var sortOrder: TandoorRecipeQueryParametersSortOrder? = null
 )
 
 class TandoorRecipeRoute(client: TandoorClient) : TandoorBaseRoute(client) {
 
     suspend fun retrieve(
         id: Int,
-        cached: Boolean = false,
-        share: String? = null
+        cached: Boolean = false
     ): TandoorRecipe {
-        if(cached && client.container.recipe.contains(id)) return client.container.recipe[id]!!
+        if(cached) client.container.recipe[id]?.let { return it }
 
         val recipe = TandoorRecipe.parse(
             this.client,
-            client.getObject("/recipe/${id}/".let {
-                if(share != null) {
-                    "$it?share=$share"
-                } else {
-                    it
-                }
-            }).toString()
+            client.getObject("/recipe/${id}/").toString()
         )
 
         client.container.recipe[recipe.id] = recipe
@@ -137,70 +98,18 @@ class TandoorRecipeRoute(client: TandoorClient) : TandoorBaseRoute(client) {
         return response
     }
 
-    suspend fun listAll(
-        parameters: TandoorRecipeQueryParameters,
-        onPageReceived: (suspend (List<TandoorRecipeOverview>) -> Boolean)? = null,
-    ): TandoorPagedResponse<TandoorRecipeOverview> {
-        return listAllPages<TandoorRecipeOverview>(
-            path = "recipe/",
-            pageSize = 200,
-            query = parameters.query,
-            extraParams = buildExtraParams(parameters)
-        ) { page ->
-            page.forEach { cache(it) }
-            onPageReceived?.invoke(page) ?: false
-        }
-    }
-
     private fun buildExtraParams(parameters: TandoorRecipeQueryParameters): List<Pair<String, String?>> = buildList {
         parameters.new?.let { add("new" to it.toTFString()) }
         parameters.random?.let { add("random" to it.toTFString()) }
         parameters.rating?.let { add("rating" to it.toString()) }
-        parameters.ratingGte?.let { add("rating_gte" to it.toString()) }
-        parameters.ratingLte?.let { add("rating_lte" to it.toString()) }
-        parameters.timescooked?.let { add("timescooked" to it.toString()) }
-        parameters.timesCookedGte?.let { add("timescooked_gte" to it.toString()) }
-        parameters.timesCookedLte?.let { add("timescooked_lte" to it.toString()) }
         parameters.createdBy?.let { add("createdby" to it.id.toString()) }
         parameters.sortOrder?.let { add("sort_order" to it.id) }
-        parameters.filter?.let { add("filter" to it.toString()) }
-        parameters.createdAt?.let { add("createdon" to it) }
-        parameters.createdAtGte?.let { add("createdon_gte" to it) }
-        parameters.createdAtLte?.let { add("createdon_lte" to it) }
-        parameters.updatedAt?.let { add("updatedon" to it) }
-        parameters.updatedAtGte?.let { add("updatedon_gte" to it) }
-        parameters.updatedAtLte?.let { add("updatedon_lte" to it) }
-        parameters.cookedAtGte?.let { add("cookedon_gte" to it) }
-        parameters.cookedAtLte?.let { add("cookedon_lte" to it) }
-        parameters.viewedAtGte?.let { add("viewedon_gte" to it) }
-        parameters.viewedAtLte?.let { add("viewedon_lte" to it) }
-        parameters.includeChildren?.let { add("include_children" to it.toTFString()) }
-        parameters.internal?.let { add("internal" to it.toTFString()) }
-        parameters.makeNow?.let { add("makenow" to it.toTFString()) }
-        parameters.numRecent?.let { add("num_recent" to it.toString()) }
 
-        parameters.keywords?.forEach {
-            add("keywords${if(parameters.keywordsAnd) "_and" else ""}" to it.toString())
-        }
-        parameters.keywordsAndNot?.forEach { add("keywords_and_not" to it.toString()) }
-        parameters.keywordsOr?.forEach { add("keywords_or" to it.toString()) }
-        parameters.keywordsOrNot?.forEach { add("keywords_or_not" to it.toString()) }
+        val keywordsParam = if(parameters.keywordsAnd) "keywords_and" else "keywords"
+        parameters.keywords?.forEach { add(keywordsParam to it.toString()) }
 
-        parameters.foods?.forEach {
-            add("foods${if(parameters.foodsAnd) "_and" else ""}" to it.toString())
-        }
-        parameters.foodsAndNot?.forEach { add("foods_and_not" to it.toString()) }
-        parameters.foodsOr?.forEach { add("foods_or" to it.toString()) }
-        parameters.foodsOrNot?.forEach { add("foods_or_not" to it.toString()) }
-
-        parameters.books?.forEach {
-            add("books${if(parameters.booksAnd) "_and" else ""}" to it.toString())
-        }
-        parameters.booksAndNot?.forEach { add("books_and_not" to it.toString()) }
-        parameters.booksOr?.forEach { add("books_or" to it.toString()) }
-        parameters.booksOrNot?.forEach { add("books_or_not" to it.toString()) }
-
-        parameters.units?.forEach { add("units" to it.toString()) }
+        val foodsParam = if(parameters.foodsAnd) "foods_and" else "foods"
+        parameters.foods?.forEach { add(foodsParam to it.toString()) }
     }
 
     private fun cache(recipe: TandoorRecipeOverview) {

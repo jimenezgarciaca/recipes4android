@@ -35,7 +35,6 @@ import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import com.jimenezgarciaca.recipes4android.AppViewModel
 import com.jimenezgarciaca.recipes4android.api.tandoor.model.recipe.TandoorRecipeOverview
-import com.jimenezgarciaca.recipes4android.ui.component.input.iosKeyboardWorkaround.InputFieldWithIOSKeyboardWorkaround
 import com.jimenezgarciaca.recipes4android.ui.component.search.RecipeSearchContent
 import com.jimenezgarciaca.recipes4android.ui.component.search.RecipeSearchState
 import com.jimenezgarciaca.recipes4android.ui.dialog.recipe.RecipeLinkDialog
@@ -61,14 +60,6 @@ fun HomeSearchTopBar(
 ) {
     val coroutineScope = rememberCoroutineScope()
     val keyboardController = LocalSoftwareKeyboardController.current
-
-    // used as a workaround because keyboardController.hide doesn't work on iOS
-    // https://github.com/aimok04/kitshn/issues/312
-    var disableTextField by remember { mutableStateOf(false) }
-    LaunchedEffect(disableTextField) {
-        delay(1000)
-        disableTextField = false
-    }
 
     val client = vm.tandoorClient ?: return
 
@@ -99,11 +90,10 @@ fun HomeSearchTopBar(
     }
 
     val inputField = @Composable {
-        SearchBarDefaults.InputFieldWithIOSKeyboardWorkaround(
+        SearchBarDefaults.InputField(
             modifier = Modifier.focusProperties {
                 canFocus = canFocusWorkaround
             },
-            enabled = !disableTextField,
             textFieldState = textFieldState,
             searchBarState = searchBarState,
             onSearch = {
@@ -186,8 +176,7 @@ fun HomeSearchTopBar(
                     if (onSelect != null) {
                         onSelect(it)
                     } else {
-                        // disable text field to hide keyboard on iOS
-                        disableTextField = true
+                        keyboardController?.hide()
                         recipeLinkDialogState.open(it)
                     }
                 }
@@ -202,9 +191,6 @@ fun HomeSearchTopBar(
                 recipeLinkDialogState.dismiss()
             }
         ),
-        state = recipeLinkDialogState,
-        onDismiss = {
-            disableTextField = false
-        }
+        state = recipeLinkDialogState
     )
 }

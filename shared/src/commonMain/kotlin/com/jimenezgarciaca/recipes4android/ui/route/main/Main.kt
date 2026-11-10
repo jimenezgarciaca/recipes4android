@@ -14,16 +14,14 @@ import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteDefaul
 import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteScaffold
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.navigation.NavHostController
 import androidx.navigation.compose.currentBackStackEntryAsState
-import com.jimenezgarciaca.recipes4android.saveBreadcrumb
+import androidx.navigation.compose.rememberNavController
 import com.jimenezgarciaca.recipes4android.ui.route.RouteParameters
 import com.jimenezgarciaca.recipes4android.ui.route.main.subroute.MainSubrouteNavigation
 import com.jimenezgarciaca.recipes4android.resources.Res
@@ -37,29 +35,25 @@ enum class AppDestinations(
     val label: StringResource,
     val activeIcon: ImageVector,
     val icon: ImageVector,
-    val route: String,
-    val offlineReady: Boolean
+    val route: String
 ) {
     HOME(
         Res.string.navigation_recipes,
         Icons.Rounded.Search,
         Icons.Outlined.Search,
-        "home",
-        false
+        "home"
     ),
     FAVORITES(
         Res.string.common_favorites,
         Icons.Rounded.Favorite,
         Icons.Outlined.FavoriteBorder,
-        "favorites",
-        false
+        "favorites"
     ),
     SETTINGS(
         Res.string.navigation_settings,
         Icons.Rounded.Settings,
         Icons.Outlined.Settings,
-        "settings",
-        true
+        "settings"
     ),
 }
 
@@ -68,12 +62,11 @@ fun RouteMain(p: RouteParameters) {
     if(p.vm.tandoorClient == null) return
 
     var currentDestination by rememberSaveable { mutableStateOf(AppDestinations.HOME) }
-    val mainSubNavHostController = rememberAlternateNavController()
+    val mainSubNavHostController = rememberNavController()
 
     val destination by mainSubNavHostController.currentBackStackEntryAsState()
     LaunchedEffect(destination) {
         val route = destination?.destination?.route ?: ""
-        saveBreadcrumb("subNavRoute", route)
 
         AppDestinations.entries.forEach {
             if(!route.startsWith(it.route)) return@forEach
@@ -81,18 +74,12 @@ fun RouteMain(p: RouteParameters) {
         }
     }
 
-    val isOnline by p.vm.isOnline.collectAsState()
-    val isOffline = !isOnline
-
     NavigationSuiteScaffold(
         navigationSuiteColors = NavigationSuiteDefaults.colors(
             navigationRailContainerColor = MaterialTheme.colorScheme.surfaceContainerHighest
         ),
         navigationSuiteItems = {
             AppDestinations.entries.forEach {
-                // don't display when in offline mode and destination isn't offline ready
-                if(isOffline && !it.offlineReady) return@forEach
-
                 item(
                     icon = {
                         Icon(
@@ -110,7 +97,11 @@ fun RouteMain(p: RouteParameters) {
                     selected = it == currentDestination,
                     onClick = {
                         currentDestination = it
-                        mainSubNavHostController.navigate(it.route)
+                        // una sola copia de cada pestaña; atrás vuelve al inicio
+                        mainSubNavHostController.navigate(it.route) {
+                            popUpTo(AppDestinations.HOME.route)
+                            launchSingleTop = true
+                        }
                     }
                 )
             }
@@ -121,8 +112,3 @@ fun RouteMain(p: RouteParameters) {
     }
 }
 
-// alternate saving method because multiple rememberNavController() cause problem at jvmMain and iosMain
-@Composable
-expect fun rememberAlternateNavController(): NavHostController
-
-expect fun clearRememberAlternateNavController()

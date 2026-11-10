@@ -38,7 +38,6 @@
     <string name="common_mtls">mTLS Certificate</string>
     <string name="common_day_after_tomorrow">null</string>
     <string name="common_day_before_yesterday">null</string>
-    <string name="common_error_report">Error report</string>
     <string name="common_favorites">Favorites</string>
     <string name="common_field">Field</string>
     <string name="common_hour_short">h</string>
@@ -52,11 +51,6 @@
     <string name="common_or_upper">OR</string>
     <string name="common_password">Password</string>
     <string name="common_per_serving">per serving</string>
-    <plurals name="common_plural_seconds">
-        <item quantity="zero">no seconds</item>
-        <item quantity="one">one second</item>
-        <item quantity="other">%1$d seconds</item>
-    </plurals>
     <plurals name="common_plural_portion">
         <item quantity="zero">no servings</item>
         <item quantity="one">one serving</item>
@@ -83,7 +77,6 @@
     <string name="common_value">Value</string>
     <string name="common_version">Version</string>
     <string name="common_yesterday">Yesterday</string>
-    <string name="common_default">Default</string>
 
     <string name="error">Error</string>
     <string name="error_couldnt_connect_to_tandoor">No connection to your Tandoor server could be established.</string>
@@ -114,8 +107,6 @@
 
     <string name="onboarding_sign_in_custom_header_duplicate">Header field already used</string>
     <string name="onboarding_sign_in_error_instance_not_reachable">The specified instance URL cannot be reached.</string>
-    <string name="onboarding_sign_in_error_instance_not_reachable_local_network_hint">Check that the server is reachable from this device.</string>
-    <string name="onboarding_sign_in_error_instance_not_reachable_sso_hint">You can try » Log in using web browser «, if you are using SSO.</string>
     <string name="onboarding_sign_in_error_sign_in_failed">Login failed. Please check your inputs!</string>
     <string name="onboarding_sign_in_hint_credentials_required">Please enter a username and password, an API token, or use » Log in using web browser «.</string>
     <string name="onboarding_sign_in_title">Log in to Tandoor</string>
@@ -146,13 +137,8 @@
 
 
     <string name="settings_section_about_description">Information about this app</string>
-    <string name="settings_section_about_item_freepik">Origin of the app icon</string>
     <string name="settings_section_about_label">About</string>
-    <string name="settings_section_appearance_description">Change color scheme and dynamic theming</string>
-    <string name="settings_section_appearance_label">Appearance</string>
     <string name="settings_section_behavior_description">Recipe display options</string>
-    <string name="settings_section_behavior_enable_compact_home_screen_description">Show list view instead of big cards</string>
-    <string name="settings_section_behavior_enable_compact_home_screen_label">Enable compact home screen</string>
     <string name="settings_section_behavior_ingredients_show_fractional_values_description">Might be easier to read but also less accurate</string>
     <string name="settings_section_behavior_ingredients_show_fractional_values_label">Fractional values for ingredients</string>
     <string name="settings_section_behavior_label">Recipes</string>
@@ -234,4 +220,5 @@
     <string name="home_suggestion_label">Suggestion for today</string>
     <string name="home_suggestion_other">Another suggestion</string>
     <string name="recipe_is_favorite">Favorite</string>
+    <string name="favorites_book_unavailable">Could not access the favorites recipe book on the server</string>
 </resources>

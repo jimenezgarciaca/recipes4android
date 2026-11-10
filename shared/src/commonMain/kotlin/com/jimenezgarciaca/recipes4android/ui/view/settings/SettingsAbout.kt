@@ -21,7 +21,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.unit.dp
 import com.jimenezgarciaca.recipes4android.launchWebsiteHandler
-import com.jimenezgarciaca.recipes4android.platformDetails
 import com.jimenezgarciaca.recipes4android.ui.component.buttons.BackButton
 import com.jimenezgarciaca.recipes4android.ui.component.settings.SettingsListItem
 import com.jimenezgarciaca.recipes4android.ui.component.settings.SettingsListItemPosition
@@ -69,7 +68,7 @@ fun ViewSettingsAbout(
                     SettingsListItem(
                         position = SettingsListItemPosition.TOP,
                         label = { Text(stringResource(Res.string.app_name)) },
-                        description = { Text("${stringResource(Res.string.common_version)} ${platformDetails.packageExtendedVersion}") },
+                        description = { Text("${stringResource(Res.string.common_version)} ${BuildConfig.PACKAGE_VERSION_NAME} (${BuildConfig.PACKAGE_VERSION_CODE})") },
                         icon = Icons.Rounded.Restaurant,
                         contentDescription = stringResource(Res.string.app_name)
                     )

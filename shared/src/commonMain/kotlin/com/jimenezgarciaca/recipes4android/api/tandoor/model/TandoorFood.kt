@@ -11,11 +11,7 @@ data class TandoorFood(
     val description: String? = null,
     val url: String? = null,
     val recipe: TandoorFoodRecipe? = null,
-    val properties_food_amount: Double? = null,
-    val properties_food_unit: TandoorUnit? = null,
-    val fdc_id: Int? = null,
     val full_name: String? = null,
-    val ignore_shopping: Boolean = false,
     val open_data_slug: String? = null
 )
 
@@ -28,7 +24,6 @@ data class TandoorFoodProperty(
     val order: Long = 0L,
     val food_values: JsonObject? = null,
     val total_value: Double = 0.0,
-    val missing_value: Boolean = false
 )
 
 @Serializable

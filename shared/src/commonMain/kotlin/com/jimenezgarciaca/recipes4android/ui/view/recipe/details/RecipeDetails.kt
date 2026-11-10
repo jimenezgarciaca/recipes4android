@@ -89,7 +89,6 @@ import com.jimenezgarciaca.recipes4android.formatDuration
 import com.jimenezgarciaca.recipes4android.launchTimerHandler
 import com.jimenezgarciaca.recipes4android.launchWebsiteHandler
 import com.jimenezgarciaca.recipes4android.parseTandoorDate
-import com.jimenezgarciaca.recipes4android.shareContentHandler
 import com.jimenezgarciaca.recipes4android.toHumanReadableDateLabel
 import com.jimenezgarciaca.recipes4android.ui.TandoorRequestErrorHandler
 import com.jimenezgarciaca.recipes4android.ui.component.alert.FullSizeAlertPane
@@ -157,7 +156,6 @@ fun ViewRecipeDetails(
     overrideServings: Double? = null
 ) {
     val websiteHandler = launchWebsiteHandler()
-    val shareContentHandler = shareContentHandler()
 
     val coroutineScope = rememberCoroutineScope()
     val hapticFeedback = LocalHapticFeedback.current

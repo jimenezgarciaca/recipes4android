@@ -29,8 +29,6 @@ class TandoorSession(
 ) {
     var client: TandoorClient? by mutableStateOf(null)
 
-    val isSignedIn: Boolean get() = client != null
-
     /**
      * `true` iff the device has connectivity AND the last Tandoor call wasn't a
      * transport failure. HTTP 4xx/5xx don't flip this — the server is reachable,
@@ -61,14 +59,17 @@ class TandoorSession(
     }
 
     fun updateCredentials(credentials: TandoorCredentials) {
-        val newClient = TandoorClient(credentials)
-        client = newClient
+        val previous = client
+        client = TandoorClient(credentials)
+        previous?.httpClient?.close()
         settings.saveTandoorCredentials(credentials)
     }
 
     /** Drop client and wipe persisted credentials */
     fun signOut() {
+        val previous = client
         client = null
+        previous?.httpClient?.close()
         settings.saveTandoorCredentials(null)
     }
 }

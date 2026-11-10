@@ -2,22 +2,18 @@
 
 package com.jimenezgarciaca.recipes4android
 
-import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.lazy.LazyListState
-import androidx.compose.foundation.lazy.grid.LazyGridState
-import androidx.compose.foundation.lazy.staggeredgrid.LazyStaggeredGridState
 import androidx.compose.foundation.pager.PagerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.hapticfeedback.HapticFeedback
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import co.touchlab.kermit.Logger
+import co.touchlab.kermit.Severity
 import com.jimenezgarciaca.recipes4android.api.tandoor.TandoorRequestState
 import com.jimenezgarciaca.recipes4android.api.tandoor.TandoorRequestStateState
 import com.jimenezgarciaca.recipes4android.api.tandoor.model.TandoorFood
@@ -36,17 +32,13 @@ import kotlinx.collections.immutable.toImmutableList
 import kotlinx.coroutines.delay
 import kotlinx.datetime.Instant
 import kotlinx.datetime.LocalDate
-import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.TimeZone
-import kotlinx.datetime.atStartOfDayIn
 import kotlinx.datetime.format
 import kotlinx.datetime.format.FormatStringsInDatetimeFormats
 import kotlinx.datetime.format.byUnicodePattern
 import kotlinx.datetime.toLocalDateTime
 import kotlinx.serialization.InternalSerializationApi
 import kotlinx.serialization.json.Json
-import kotlinx.serialization.json.JsonObject
-import kotlinx.serialization.json.JsonObjectBuilder
 import kotlinx.serialization.json.internal.FormatLanguage
 import nl.jacobras.humanreadable.HumanReadable
 import org.jetbrains.compose.resources.stringResource
@@ -54,36 +46,6 @@ import kotlin.math.floor
 import kotlin.math.round
 import kotlin.time.Clock
 import kotlin.time.ExperimentalTime
-
-enum class FileFormats(val extensions: List<String>, val mimeType: String) {
-    EPUB(listOf("epub"), "application/epub+zip"),
-    JSON(listOf("json"), "application/json"),
-    JSON_LD(listOf("jsonld"), "application/ld+json"),
-    MS_WORD(listOf("doc"), "application/msword"),
-    MS_WORD_OPEN_XML(
-        listOf("docx"),
-        "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
-    ),
-    PDF(listOf("pdf"), "application/pdf"),
-    RTF(listOf("rtf"), "application/rtf"),
-    XML(listOf("xml"), "application/xml"),
-    BMP(listOf("bmp"), "image/bmp"),
-    GIF(listOf("gif"), "image/gif"),
-    JPEG(listOf("jpg", "jpeg"), "image/jpeg"),
-    PNG(listOf("png"), "image/png"),
-    SVG_XML(listOf("svg"), "image/svg+xml"),
-    TIFF(listOf("tif", "tiff"), "image/tiff"),
-    WEBP(listOf("webp"), "image/webp"),
-    HEIC(listOf("heic"), "image/heic"),
-    HEIF(listOf("heif"), "image/heif"),
-    AVIF(listOf("avif", "avifs"), "image/avif");
-
-    companion object {
-        fun findMimeType(extension: String): String? {
-            return entries.find { it.extensions.contains(extension) }?.mimeType
-        }
-    }
-}
 
 fun HapticFeedback.handleTandoorRequestState(state: TandoorRequestState) {
     performHapticFeedback(
@@ -108,27 +70,7 @@ fun HapticFeedback.handlePagerState(state: PagerState) {
     }
 }
 
-//source code from androidX
-fun String.toColorInt(): Int {
-    if(this[0] == '#') {
-        var color = substring(1).toLong(16)
-        if(length == 7) {
-            color = color or 0x00000000ff000000L
-        } else if(length != 9) {
-            throw IllegalArgumentException("Unknown color")
-        }
-        return color.toInt()
-    }
-    throw IllegalArgumentException("Unknown color")
-}
-
 val json = Json { ignoreUnknownKeys = true }
-
-fun JsonObjectBuilder.copy(
-    jsonObject: JsonObject
-) {
-    jsonObject.forEach { put(it.key, it.value) }
-}
 
 @OptIn(InternalSerializationApi::class)
 inline fun <reified T> Json.maybeDecodeFromString(
@@ -192,101 +134,6 @@ fun Double.formatAmount(fractional: Boolean = true): String {
     }
 }
 
-fun Int.withLeadingZeros(length: Int): String {
-    val output = StringBuilder()
-    repeat(length - toString().length) { output.append("0") }
-    output.append(toString())
-    return output.toString()
-}
-
-@Composable
-fun ScrollState.isScrollingUp(): Boolean {
-    var previousValue by remember(this) {
-        mutableIntStateOf(value)
-    }
-
-    return remember(this) {
-        derivedStateOf {
-            if(previousValue != value) {
-                previousValue > value
-            } else {
-                value < 100
-            }.also {
-                previousValue = value
-            }
-        }
-    }.value
-}
-
-@Composable
-fun LazyListState.isScrollingUp(): Boolean {
-    var previousIndex by remember(this) {
-        mutableIntStateOf(firstVisibleItemIndex)
-    }
-    var previousScrollOffset by remember(this) {
-        mutableIntStateOf(firstVisibleItemScrollOffset)
-    }
-
-    return remember(this) {
-        derivedStateOf {
-            if(previousIndex != firstVisibleItemIndex) {
-                previousIndex > firstVisibleItemIndex
-            } else {
-                previousScrollOffset >= firstVisibleItemScrollOffset
-            }.also {
-                previousIndex = firstVisibleItemIndex
-                previousScrollOffset = firstVisibleItemScrollOffset
-            }
-        }
-    }.value
-}
-
-@Composable
-fun LazyStaggeredGridState.isScrollingUp(): Boolean {
-    var previousIndex by remember(this) {
-        mutableIntStateOf(firstVisibleItemIndex)
-    }
-    var previousScrollOffset by remember(this) {
-        mutableIntStateOf(firstVisibleItemScrollOffset)
-    }
-
-    return remember(this) {
-        derivedStateOf {
-            if(previousIndex != firstVisibleItemIndex) {
-                previousIndex > firstVisibleItemIndex
-            } else {
-                previousScrollOffset >= firstVisibleItemScrollOffset
-            }.also {
-                previousIndex = firstVisibleItemIndex
-                previousScrollOffset = firstVisibleItemScrollOffset
-            }
-        }
-    }.value
-}
-
-@Composable
-fun LazyGridState.isScrollingUp(): Boolean {
-    var previousIndex by remember(this) {
-        mutableIntStateOf(firstVisibleItemIndex)
-    }
-    var previousScrollOffset by remember(this) {
-        mutableIntStateOf(firstVisibleItemScrollOffset)
-    }
-
-    return remember(this) {
-        derivedStateOf {
-            if(previousIndex != firstVisibleItemIndex) {
-                previousIndex > firstVisibleItemIndex
-            } else {
-                previousScrollOffset >= firstVisibleItemScrollOffset
-            }.also {
-                previousIndex = firstVisibleItemIndex
-                previousScrollOffset = firstVisibleItemScrollOffset
-            }
-        }
-    }.value
-}
-
 fun Boolean.toTFString(): String {
     return if(this) "true" else "false"
 }
@@ -299,46 +146,6 @@ fun String.parseTandoorDate(): LocalDate {
 
     // legacy for version < 1.15.18
     return LocalDate.parse(this, LocalDate.Format { byUnicodePattern("yyyy-MM-dd") })
-}
-
-fun String.parseIsoTime(): LocalDateTime {
-    return Instant.parse(this).toLocalDateTime(TimeZone.currentSystemDefault())
-}
-
-fun LocalDate.toStartOfDayString(): String {
-    return this.atStartOfDayIn(TimeZone.currentSystemDefault())
-        .toLocalDateTime(TimeZone.UTC)
-        .format(LocalDateTime.Formats.ISO) + "Z"
-}
-
-fun Long.toLocalDate(
-    timeZone: TimeZone = TimeZone.currentSystemDefault()
-): LocalDate {
-    return Instant.fromEpochMilliseconds(this)
-        .toLocalDateTime(timeZone).date
-}
-
-enum class TimePrecision { NONE, SECONDS, MINUTES, HOURS, DAY, MONTH, YEAR}
-
-/**
- * Provides a rounded date and time.
- */
-fun getRoundedDateTime(
-    precision: TimePrecision = TimePrecision.NONE,
-    clock: Clock = Clock.System,
-    timeZone: TimeZone = TimeZone.currentSystemDefault()
-): LocalDateTime {
-    val now = clock.now().toLocalDateTime(timeZone)
-
-    return when (precision) {
-        TimePrecision.NONE    -> now
-        TimePrecision.SECONDS -> LocalDateTime(now.year, now.monthNumber, now.dayOfMonth, now.hour, now.minute, now.second)
-        TimePrecision.MINUTES -> LocalDateTime(now.year, now.monthNumber, now.dayOfMonth, now.hour, now.minute)
-        TimePrecision.HOURS   -> LocalDateTime(now.year, now.monthNumber, now.dayOfMonth, now.hour, 0)
-        TimePrecision.DAY     -> LocalDateTime(now.year, now.monthNumber, now.dayOfMonth, 0, 0)
-        TimePrecision.MONTH   -> LocalDateTime(now.year, now.monthNumber, 1, 0, 0)
-        TimePrecision.YEAR    -> LocalDateTime(now.year, 1, 1, 0, 0)
-    }
 }
 
 @Composable
@@ -396,54 +203,6 @@ internal fun LazyListState.reachedBottom(buffer: Int = 1): Boolean {
     return lastVisibleItem?.index != 0 && lastVisibleItem?.index == this.layoutInfo.totalItemsCount - buffer
 }
 
-internal fun LazyGridState.reachedBottom(buffer: Int = 1): Boolean {
-    val lastVisibleItem = this.layoutInfo.visibleItemsInfo.lastOrNull()
-    return lastVisibleItem?.index != 0 && lastVisibleItem?.index == this.layoutInfo.totalItemsCount - buffer
-}
-
-internal fun LazyStaggeredGridState.reachedBottom(buffer: Int = 1): Boolean {
-    val lastVisibleItem = this.layoutInfo.visibleItemsInfo.lastOrNull()
-    return lastVisibleItem?.index != 0 && lastVisibleItem?.index == this.layoutInfo.totalItemsCount - buffer
-}
-
-fun String.scoreMatch(other: String) =
-    zip(other).count { it.first == it.second } / maxOf(length, other.length).toFloat()
-
-
-// compare method for forms
-fun String?.formEquals(input: String?): Boolean {
-    if(this.isNullOrBlank() && input.isNullOrBlank()) return true
-    if(this == input) return true
-    return false
-}
-
-fun List<TandoorKeyword>?.formEquals(input: List<TandoorKeyword>?): Boolean {
-    if(this == input) return true
-    if(this?.size != input?.size) return false
-    if(this == null || input == null) return false
-
-    // cycle through first array and compare id with second
-    repeat(this.size) {
-        if(this[it].id != input[it].id)
-            return false
-    }
-
-    return true
-}
-
-fun List<Int>?.formEqualsInt(input: List<Int>?): Boolean {
-    if(this == input) return true
-    if(this?.size != input?.size) return false
-    if(this == null || input == null) return false
-
-    // cycle through first array and compare with second
-    repeat(this.size) {
-        if(this[it] != input[it])
-            return false
-    }
-
-    return true
-}
 
 // adds missing functionality
 fun <T : Any> MutableList<T>.removeIf(check: (T) -> Boolean) {
@@ -452,24 +211,19 @@ fun <T : Any> MutableList<T>.removeIf(check: (T) -> Boolean) {
     }
 }
 
-fun String?.redactForRelease(): String {
-    return if(platformDetails.debug) {
-        this.toString()
-    } else {
-        "*** REDACTED ***"
-    }
+/**
+ * En compilaciones no depurables solo se registran avisos y errores: los mensajes de
+ * depuración incluyen la URL del servidor.
+ */
+fun configureLogging(debuggable: Boolean) {
+    if(!debuggable) Logger.setMinSeverity(Severity.Warn)
 }
-
-expect fun saveBreadcrumb(key: String, value: String)
 
 @Composable
 expect fun BackHandler(enabled: Boolean = true, handler: () -> Unit)
 
 @Composable
 expect fun KeepScreenOn()
-
-@Composable
-expect fun launchMarketPageHandler(): () -> Unit
 
 @Composable
 expect fun launchWebsiteHandler(): (url: String) -> Unit
@@ -481,16 +235,7 @@ expect fun launchTimerHandler(
     rangeBottomSheetState: LaunchTimerRangeBottomSheetState
 ): (fromSeconds: Int, toSeconds: Int, name: String) -> Unit
 
-expect val isLaunchTimerHandlerImplemented: Boolean
-
-@Composable
-expect fun shareContentHandler(): (title: String, text: String) -> Unit
-
 @Composable
 expect fun closeAppHandler(): () -> Unit
-
-fun String.extractUrl(delimiters: String = " ") = this
-    .split(delimiters)
-    .firstOrNull { it.startsWith("http://") || it.startsWith("https://") }
 
 expect val Throwable.isTlsException: Boolean
