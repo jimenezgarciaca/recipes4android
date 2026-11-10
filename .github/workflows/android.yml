@@ -52,7 +52,8 @@ jobs:
         run: |
           set -o pipefail
           if [ "$VARIANT" = "release" ]; then TASK=assembleRelease; else TASK=assembleDebug; fi
-          ./gradlew ":androidApp:$TASK" --console=plain --stacktrace 2>&1 | tee build.log
+          # TEMPORAL: comprobar también que la variante release (R8 + lint) compila
+          ./gradlew ":androidApp:$TASK" ":androidApp:assembleRelease" --console=plain --stacktrace 2>&1 | tee build.log
 
       - uses: actions/upload-artifact@v4
         if: steps.build.outcome == 'success'
@@ -66,7 +67,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           VARIANT: ${{ steps.signing.outputs.variant }}
         run: |
-          APK=$(ls androidApp/build/outputs/apk/*/*.apk | head -1)
+          APK=$(ls androidApp/build/outputs/apk/$VARIANT/*.apk | head -1)
           cp "$APK" recipes4android.apk
           gh release delete ultima -y --cleanup-tag || true
           gh release create ultima recipes4android.apk \
