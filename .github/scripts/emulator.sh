@@ -19,6 +19,10 @@ result() {
   ls -l /dev/kvm
 
   SDK="${ANDROID_HOME:-/usr/local/lib/android/sdk}"
+
+  echo "== Espacio en disco"
+  sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/share/boost /usr/local/lib/android/sdk/ndk "${AGENT_TOOLSDIRECTORY:-/opt/hostedtoolcache}/CodeQL" || true
+  df -h "$HOME" | tail -1
   echo "SDK=$SDK"
   SDKMANAGER="$SDK/cmdline-tools/latest/bin/sdkmanager"
   AVDMANAGER="$SDK/cmdline-tools/latest/bin/avdmanager"
@@ -34,6 +38,12 @@ result() {
   echo no | "$AVDMANAGER" create avd -n prueba -k "$IMAGE" -d pixel_6 --force
   echo "avdmanager: código $?"
   "$AVDMANAGER" list avd
+  # partición de datos pequeña: el disco del runner va justo
+  {
+    echo "disk.dataPartition.size=2G"
+    echo "hw.cpu.ncore=2"
+    echo "hw.ramSize=2048"
+  } >> "$ANDROID_AVD_HOME/prueba.avd/config.ini"
   ls -la "$ANDROID_AVD_HOME"
   "$SDK/emulator/emulator" -list-avds
 
