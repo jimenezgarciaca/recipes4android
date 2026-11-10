@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">kitshn</string>
+    <string name="common_import_recipe">Импортировать рецепт</string>
+    <string name="shortcuts_new_instance_label_long">Создать новый экземпляр</string>
+    <string name="shortcuts_new_instance_label_short">Новый экземпляр</string>
+    <string name="shortcuts_meal_plan_label_long">Открытый план питания</string>
+    <string name="shortcuts_meal_plan_label_short">План питания</string>
+    <string name="shortcuts_shopping_label_long">Открыть покупки</string>
+    <string name="shortcuts_shopping_label_short">Покупки</string>
+    <string name="shortcuts_shopping_mode_label_long">Запустить режим покупок</string>
+    <string name="shortcuts_shopping_mode_label_short">Режим покупок</string>
+    <string name="shortcuts_books_label_long">Открыть книги</string>
+    <string name="shortcuts_books_label_short">Книги</string>
+</resources>

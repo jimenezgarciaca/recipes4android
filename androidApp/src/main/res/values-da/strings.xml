@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">kitshn</string>
+    <string name="common_import_recipe">Importer opskrift</string>
+    <string name="shortcuts_new_instance_label_long">Opret ny forekomst</string>
+    <string name="shortcuts_new_instance_label_short">Ny installation</string>
+    <string name="shortcuts_meal_plan_label_long">Åben madplan</string>
+    <string name="shortcuts_meal_plan_label_short">Madplan</string>
+    <string name="shortcuts_shopping_label_long">Åben indkøbsliste</string>
+    <string name="shortcuts_shopping_label_short">Indkøb</string>
+    <string name="shortcuts_shopping_mode_label_long">Start indkøbstilstand</string>
+    <string name="shortcuts_shopping_mode_label_short">Indkøbstilstand</string>
+    <string name="shortcuts_books_label_long">Åben bøger</string>
+    <string name="shortcuts_books_label_short">Bøger</string>
+</resources>

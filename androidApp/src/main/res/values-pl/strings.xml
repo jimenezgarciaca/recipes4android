@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">kitshn</string>
+    <string name="common_import_recipe">Importuj przepis</string>
+    <string name="shortcuts_new_instance_label_long">Stwórz nową instancję Tandoor</string>
+    <string name="shortcuts_new_instance_label_short">Nowa instancja</string>
+    <string name="shortcuts_meal_plan_label_long">Plan jedzenia</string>
+    <string name="shortcuts_meal_plan_label_short">Plan jedzenia</string>
+    <string name="shortcuts_shopping_label_long">Lista zakupów</string>
+    <string name="shortcuts_shopping_label_short">Zakupy</string>
+    <string name="shortcuts_shopping_mode_label_long">Włącz tryb zakupów</string>
+    <string name="shortcuts_shopping_mode_label_short">Tryb zakupów</string>
+    <string name="shortcuts_books_label_long">Odtwórz książki</string>
+    <string name="shortcuts_books_label_short">Książki</string>
+</resources>

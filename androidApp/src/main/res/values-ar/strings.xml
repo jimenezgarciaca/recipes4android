@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">kitshn</string>
+    <string name="common_import_recipe">قم باستيراد الوصفة</string>
+    <string name="shortcuts_new_instance_label_long">إنشاء نسخة جديدة</string>
+    <string name="shortcuts_new_instance_label_short">نسخة جديدة</string>
+    <string name="shortcuts_shopping_label_short">التسوق</string>
+</resources>

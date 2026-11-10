@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">kitshn</string>
+    <string name="common_import_recipe">Rezept importieren</string>
+    <string name="shortcuts_new_instance_label_long">Neue Instanz öffnen</string>
+    <string name="shortcuts_new_instance_label_short">Neue Instanz</string>
+    <string name="shortcuts_meal_plan_label_long">Essensplan öffnen</string>
+    <string name="shortcuts_meal_plan_label_short">Essensplan</string>
+    <string name="shortcuts_shopping_label_long">Einkaufen öffnen</string>
+    <string name="shortcuts_shopping_label_short">Einkaufen</string>
+    <string name="shortcuts_shopping_mode_label_long">Einkaufsmodus starten</string>
+    <string name="shortcuts_shopping_mode_label_short">Einkaufsmodus</string>
+    <string name="shortcuts_books_label_long">Bücher öffnen</string>
+    <string name="shortcuts_books_label_short">Bücher</string>
+</resources>

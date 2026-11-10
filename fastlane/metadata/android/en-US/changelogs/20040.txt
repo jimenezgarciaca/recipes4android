@@ -1,0 +1,2 @@
+1. Added toggle in settings to keep screen on in recipe details view (#326).
+2. Fixed unable to create shopping list entries with new food's (#327).

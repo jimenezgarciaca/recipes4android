@@ -1,0 +1,8 @@
+- Added support for mutual TLS (mTLS).
+- Added setting to change request timeouts.
+- Added credential storage encryption.
+- Now showing created_by value for shopping list entries.
+- Unified recipe importing and recipe creation into the plus button.
+- Fixed error 400 when trying to favorite a recipe.
+- Fixed weird behavior with meal plan servings field.
+- Fixed ShoppingItemDoubleClick and PropertiesShowFractionalValues settings being linked.
