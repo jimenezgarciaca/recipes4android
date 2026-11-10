@@ -1,5 +1,4 @@
 [versions]
-accompanist = "0.36.0"
 compose-placeholder = "1.0.12"
 humanReadable = "1.13.1"
 kotlin = "2.4.20"
@@ -26,7 +25,6 @@ uriKmp = "0.0.21"
 koin-bom = "4.2.2"
 
 [libraries]
-accompanist-systemuicontroller = { module = "com.google.accompanist:accompanist-systemuicontroller", version.ref = "accompanist" }
 adaptive = { module = "org.jetbrains.compose.material3.adaptive:adaptive", version.ref = "compose-material3-adaptive" }
 adaptive-layout = { module = "org.jetbrains.compose.material3.adaptive:adaptive-layout", version.ref = "compose-material3-adaptive" }
 adaptive-navigation = { module = "org.jetbrains.compose.material3.adaptive:adaptive-navigation", version.ref = "compose-material3-adaptive" }

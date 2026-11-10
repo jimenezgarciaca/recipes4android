@@ -93,8 +93,6 @@ kotlin {
                 implementation(libs.kotlinx.coroutines.android)
                 implementation(libs.ktor.client.okhttp)
 
-                implementation(libs.accompanist.systemuicontroller)
-
                 implementation(libs.androidx.browser)
 
                 implementation(libs.androidx.ui.android)

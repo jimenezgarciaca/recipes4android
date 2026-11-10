@@ -29,7 +29,7 @@ internal fun AppTheme(
 }
 
 @Composable
-internal expect fun SystemAppearance(isDark: Boolean)
+internal expect fun SystemAppearance(darkIcons: Boolean)
 
 @Composable
 internal expect fun overrideColorScheme(darkTheme: Boolean, dynamicColor: Boolean): ColorScheme?

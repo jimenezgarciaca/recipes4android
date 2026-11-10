@@ -1,6 +1,7 @@
 package com.jimenezgarciaca.recipes4android.ui.dialog
 
 import android.view.View
+import android.view.Window
 import android.view.WindowManager
 import android.widget.FrameLayout
 import androidx.activity.compose.BackHandler
@@ -22,7 +23,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
 import androidx.compose.ui.platform.LocalConfiguration
@@ -30,9 +30,9 @@ import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
+import androidx.core.view.WindowInsetsControllerCompat
 import androidx.window.core.layout.WindowHeightSizeClass
 import androidx.window.core.layout.WindowWidthSizeClass
-import com.google.accompanist.systemuicontroller.rememberSystemUiController
 import com.jimenezgarciaca.recipes4android.getActivityWindow
 import com.jimenezgarciaca.recipes4android.getDialogWindow
 
@@ -133,20 +133,11 @@ actual fun AdaptiveFullscreenDialog(
             SideEffect { apply() }
             LaunchedEffect(configuration) { apply() }
 
-            if(MaterialTheme.colorScheme.background.luminance() > 0.8f) {
-                val systemUiController = rememberSystemUiController(activityWindow)
-                val dialogSystemUiController = rememberSystemUiController(dialogWindow)
-
-                LaunchedEffect(configuration) {
-                    systemUiController.setSystemBarsColor(
-                        color = Color.Transparent,
-                        darkIcons = true
-                    )
-                    dialogSystemUiController.setSystemBarsColor(
-                        color = Color.Transparent,
-                        darkIcons = true
-                    )
-                }
+            // iconos oscuros sobre fondo claro y claros sobre fondo oscuro
+            val darkIcons = MaterialTheme.colorScheme.background.luminance() > 0.5f
+            LaunchedEffect(configuration, darkIcons) {
+                activityWindow?.setTransparentSystemBars(darkIcons)
+                dialogWindow?.setTransparentSystemBars(darkIcons)
             }
         }
 
@@ -182,5 +173,21 @@ actual fun AdaptiveFullscreenDialog(
                 dialogContent()
             }
         }
+    }
+}
+
+/**
+ * Barras del sistema transparentes con iconos claros u oscuros.
+ * En Android 15 y posteriores, con edge-to-edge, el sistema ignora los colores
+ * (las barras ya son transparentes) y solo cuenta el color de los iconos.
+ */
+@Suppress("DEPRECATION")
+private fun Window.setTransparentSystemBars(darkIcons: Boolean) {
+    statusBarColor = android.graphics.Color.TRANSPARENT
+    navigationBarColor = android.graphics.Color.TRANSPARENT
+
+    WindowInsetsControllerCompat(this, decorView).apply {
+        isAppearanceLightStatusBars = darkIcons
+        isAppearanceLightNavigationBars = darkIcons
     }
 }
