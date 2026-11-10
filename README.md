@@ -62,6 +62,6 @@ Compilación local: `./gradlew :androidApp:assembleDebug` (JDK 21 y Android SDK)
 
 GPL-3.0, heredada de kitshn. Ver `LICENSE`.
 
-La app no incluye la lista de licencias de terceros. Las dependencias directas están en `gradle/libs.versions.toml` y cada una conserva su licencia: Kotlin y kotlinx, AndroidX y Jetpack Compose, Compose Multiplatform, Ktor, OkHttp, Koin, Multiplatform Settings, Kermit, Multiplatform Markdown Renderer, compose-placeholder, Human-Readable, uri-kmp, Accompanist y Material Components for Android.
+La app no incluye la lista de licencias de terceros. Las dependencias directas están en `gradle/libs.versions.toml` y cada una conserva su licencia: Kotlin y kotlinx, AndroidX y Jetpack Compose, Compose Multiplatform, Ktor, OkHttp, Koin, Multiplatform Settings, Kermit, Multiplatform Markdown Renderer, compose-placeholder, Human-Readable y uri-kmp.
 
 Contribuyentes: ver la pestaña de contribuyentes de este repositorio y la de [kitshn](https://github.com/kitshn-app/kitshn/graphs/contributors).
