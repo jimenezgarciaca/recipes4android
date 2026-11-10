@@ -1,105 +1,59 @@
-![kitshn (for Tandoor)](/images/title_light.png#gh-light-mode-only)
-![kitshn (for Tandoor)](/images/title_dark.png#gh-dark-mode-only)
----
-![GitHub](https://img.shields.io/github/license/kitshn-app/kitshn?style=for-the-badge&color=e8b616&labelColor=1c140c) ![GitHub release (latest by date)](https://img.shields.io/github/v/release/kitshn-app/kitshn?style=for-the-badge&color=e8b616&labelColor=1c140c)
+# Recipes4Android
 
-**kitshn** is an unofficial multiplatform client for the self-hostable [Tandoor Recipes](https://github.com/TandoorRecipes/recipes) application. The app is built with **Compose** and **Material 3 Expressive** to deliver a modern, intuitive and responsive user experience. It is developed for Android, iOS and Desktop.
+Cliente Android de solo consulta para [Tandoor Recipes](https://github.com/TandoorRecipes/recipes). Es un fork independiente y recortado de [kitshn](https://github.com/kitshn-app/kitshn) 2.1.6 (commit `e971bb1`), de aimok04 y colaboradores, distribuido bajo GPL-3.0.
 
-## 📦 Installation
+## Qué hace
 
-[<img src="/images/badge_github.png"
-alt="Get it on GitHub"
-height="70">](https://github.com/kitshn-app/kitshn/releases)
-[<img src="/images/badge_fdroid.png"
-alt="Get it on F-Droid"
-height="70">](https://f-droid.org/packages/de.kitshn.android/)
-[<img src="/images/badge_google.png"
-alt="Get it on Google Play"
-height="70">](https://play.google.com/store/apps/details?id=de.kitshn.android)
-[<img src="/images/badge_apple.png"
-alt="Download on the App Store"
-height="70">](https://apps.apple.com/us/app/kitshn-for-tandoor/id6740168361)
+- Buscador de recetas con los filtros de Tandoor (palabras clave, ingredientes, valoración, orden).
 
-## 🔑 Certificate Fingerprints (.apk)
-```
-SHA1:
-CC:1A:8C:30:9B:DF:36:67:CE:E6:AC:FA:5D:74:FA:6A:56:70:73:A4
+- Ficha de receta con escalado de raciones, ingredientes, pasos, temporizadores y modo cocina paso a paso.
 
-SHA256:
-5D:1A:9A:D4:16:24:6D:76:75:3F:51:57:7E:00:CD:6D:72:DC:7C:3F:36:F5:F3:EC:1F:CB:DB:2B:C8:DD:31:7D
-```
-## 🌍 l10n
+- Favoritas, guardadas en un libro de recetas del servidor marcado con `#KTSHNFAV`. Es el mismo libro que usa kitshn, así que se comparten si se usan las dos apps.
 
-You can help translate kitshn on [Weblate](https://hosted.weblate.org/projects/kitshn/).
-Contributions are very welcome 😊
+- La pantalla no se bloquea mientras hay una receta o el modo cocina abiertos. No requiere permisos: usa `FLAG_KEEP_SCREEN_ON` de la ventana.
 
-[![Translation status](https://hosted.weblate.org/widget/kitshn/app/multi-auto.svg)](https://hosted.weblate.org/engage/kitshn/)
+## Qué se ha eliminado respecto a kitshn
 
-## 💪 Notable Features
+Plan de comidas, lista de la compra y su base de datos local, libros de recetas (salvo favoritas), creación, edición, borrado e importación de recetas, importación con IA, selección múltiple, enlaces públicos y envoltorio de enlaces de kitshn, registro de cocinado y valoraciones, donaciones, informes de fallo (ACRA), inicio de sesión mediante navegador integrado y las versiones para iOS, escritorio y web.
 
-- [x] Dynamic *home screen*
-- UI
-    - [x] Material You customization
-    - [x] Material 3 *Expressive*
-    - [x] Adaptive layout for *phones*, *tablets* and *foldables*
-- Recipes
-    - [x] *Markdown* support
-    - [x] Cooking mode
-        - [x] Creating timers
-          with [timer detection](https://kitshn.app/docs/features/timer-detection)
-    - [x] [App links](https://kitshn.app/docs/features/share-wrapping.html)
-    - [x] [Embedding videos](https://kitshn.app/docs/features/embedding-videos-inside-steps.html)
-      inside steps
-    - [x] Importing
-        - [x] [Social Media Importing](https://kitshn.app/docs/features/social-media-import.html)
-          *powered by AI*
-        - [x] Share links with *kitshn* for import
-    - [x] Easy ingredient allocation tool
-- [x] Meal plan
-- [x] Shopping list
-    - [x] Shopping mode
-    - [x] Offline sync
-- [x] Recipe books
-    - [x] [Favorites](https://kitshn.app/docs/features/favorites.html) system
+## Seguridad
 
-## 🖼️ Impressions
+- Las credenciales (token o cookie de sesión) se cifran con AES-256-GCM. La clave se genera dentro del Android Keystore (StrongBox si el dispositivo lo tiene, TEE en caso contrario) y no es exportable. La contraseña no se guarda.
 
-> [!TIP]
-> More screenshots available here:
-> https://kitshn.app/screenshots
+- Se ha sustituido `androidx.security:security-crypto` (EncryptedSharedPreferences), que Google ha marcado como obsoleta, por una implementación directa sobre el Keystore.
 
-<div>    
-    <img height="500" alt="Home" src="/web/public/images/screenshots/sevenInchScreenshots/LIGHT_02_HOME_RECIPE_VIEW.png#gh-light-mode-only" />
-    <img height="500" alt="Home" src="/web/public/images/screenshots/sevenInchScreenshots/DARK_02_HOME_RECIPE_VIEW.png#gh-dark-mode-only" />
-    <img height="500" alt="Meal plan" src="/web/public/images/screenshots/phoneScreenshots/LIGHT_05_MEAL_PLAN.png#gh-light-mode-only" />
-    <img height="500" alt="Meal plan" src="/web/public/images/screenshots/phoneScreenshots/DARK_05_MEAL_PLAN.png#gh-dark-mode-only" />
-    <img height="500" alt="Shopping" src="/web/public/images/screenshots/sevenInchScreenshots/LIGHT_07_SHOPPING.png#gh-light-mode-only" />
-    <img height="500" alt="Shopping" src="/web/public/images/screenshots/sevenInchScreenshots/DARK_07_SHOPPING.png#gh-dark-mode-only" />
-    <img height="500" alt="Shopping mode" src="/web/public/images/screenshots/phoneScreenshots/LIGHT_08_SHOPPING_MODE.png#gh-light-mode-only" />
-    <img height="500" alt="Shopping mode" src="/web/public/images/screenshots/phoneScreenshots/DARK_08_SHOPPING_MODE.png#gh-dark-mode-only" />
-    <img height="500" alt="Books" src="/web/public/images/screenshots/sevenInchScreenshots/LIGHT_10_BOOKS_DETAILS_VIEW.png#gh-light-mode-only" />
-    <img height="500" alt="Books" src="/web/public/images/screenshots/sevenInchScreenshots/DARK_10_BOOKS_DETAILS_VIEW.png#gh-dark-mode-only" />
-    <img height="500" alt="Cooking mode" src="/web/public/images/screenshots/phoneScreenshots/LIGHT_03_RECIPE_COOKING_MODE.png#gh-light-mode-only" />
-    <img height="500" alt="Cooking mode" src="/web/public/images/screenshots/phoneScreenshots/DARK_03_RECIPE_COOKING_MODE.png#gh-dark-mode-only" />
-</div>
+- Solo se permiten conexiones HTTPS. Se aceptan las CA instaladas por el usuario para admitir servidores con certificado de una CA privada.
 
-<details>
-    <summary>Dark mode / light mode</summary>
-    <img height="500" alt="Home" src="/web/public/images/screenshots/sevenInchScreenshots/LIGHT_02_HOME_RECIPE_VIEW.png#gh-dark-mode-only" />
-    <img height="500" alt="Home" src="/web/public/images/screenshots/sevenInchScreenshots/DARK_02_HOME_RECIPE_VIEW.png#gh-light-mode-only" />
-    <img height="500" alt="Meal plan" src="/web/public/images/screenshots/phoneScreenshots/LIGHT_05_MEAL_PLAN.png#gh-dark-mode-only" />
-    <img height="500" alt="Meal plan" src="/web/public/images/screenshots/phoneScreenshots/DARK_05_MEAL_PLAN.png#gh-light-mode-only" />
-    <img height="500" alt="Shopping" src="/web/public/images/screenshots/sevenInchScreenshots/LIGHT_07_SHOPPING.png#gh-dark-mode-only" />
-    <img height="500" alt="Shopping" src="/web/public/images/screenshots/sevenInchScreenshots/DARK_07_SHOPPING.png#gh-light-mode-only" />
-    <img height="500" alt="Shopping mode" src="/web/public/images/screenshots/phoneScreenshots/LIGHT_08_SHOPPING_MODE.png#gh-dark-mode-only" />
-    <img height="500" alt="Shopping mode" src="/web/public/images/screenshots/phoneScreenshots/DARK_08_SHOPPING_MODE.png#gh-light-mode-only" />
-    <img height="500" alt="Books" src="/web/public/images/screenshots/sevenInchScreenshots/LIGHT_10_BOOKS_DETAILS_VIEW.png#gh-dark-mode-only" />
-    <img height="500" alt="Books" src="/web/public/images/screenshots/sevenInchScreenshots/DARK_10_BOOKS_DETAILS_VIEW.png#gh-light-mode-only" />
-    <img height="500" alt="Cooking mode" src="/web/public/images/screenshots/phoneScreenshots/LIGHT_03_RECIPE_COOKING_MODE.png#gh-dark-mode-only" />
-    <img height="500" alt="Cooking mode" src="/web/public/images/screenshots/phoneScreenshots/DARK_03_RECIPE_COOKING_MODE.png#gh-light-mode-only" />
-</details>
+- Copia de seguridad y transferencia entre dispositivos desactivadas.
 
-## 📜 License & Credits
+- La app no envía datos a ningún servicio salvo a tu servidor Tandoor.
 
-[GNU General Public License v3.0](/LICENSE)<br>
-Icon made by Freepik from www.flaticon.com
+- La única escritura que hace en el servidor es crear el libro de favoritas (la primera vez) y añadir o quitar entradas en él. Por eso el token necesita permiso de escritura.
+
+## Inicio de sesión
+
+Se puede entrar con un token de API de Tandoor (empieza por `tda_`) o con usuario y contraseña. Con usuario y contraseña la app guarda la cookie de sesión, no la contraseña. El token es preferible: se puede revocar desde Tandoor sin cambiar la contraseña.
+
+## Compilación
+
+El APK se compila con GitHub Actions (`.github/workflows/android.yml`) en cada push a `main`. El resultado se publica como versión preliminar con la etiqueta `ultima` y como artefacto de la ejecución. El registro de la compilación queda en la rama `ci-log`.
+
+Sin secretos de firma se genera la variante debug, firmada con una clave distinta en cada ejecución. Eso obliga a desinstalar antes de instalar una versión nueva. Para firmar siempre con la misma clave:
+
+1. Genera un almacén de claves:
+
+   `keytool -genkeypair -v -keystore release.jks -alias recipes4android -keyalg RSA -keysize 4096 -validity 10000`
+
+2. Codifícalo en base64:
+
+   `base64 -w0 release.jks > release.jks.b64`
+
+3. Crea en GitHub (Settings > Secrets and variables > Actions) los secretos `SIGNING_KEYSTORE_BASE64` (contenido de `release.jks.b64`), `SIGNING_STORE_PASSWORD`, `SIGNING_KEY_ALIAS` y `SIGNING_KEY_PASSWORD`.
+
+Con los secretos presentes el workflow compila la variante release, minificada y firmada.
+
+Compilación local: `./gradlew :androidApp:assembleDebug` (JDK 21 y Android SDK).
+
+## Licencia
+
+GPL-3.0, heredada de kitshn. Ver `LICENSE`.
