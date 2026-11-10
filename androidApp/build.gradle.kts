@@ -5,9 +5,9 @@ plugins {
     alias(libs.plugins.aboutlibraries)
 }
 
-val kitshnVersionName: String by rootProject.extra
-val kitshnVersionCode: Int by rootProject.extra
-val kitshnAndroidPackageName: String by rootProject.extra
+val appVersionName: String by rootProject.extra
+val appVersionCode: Int by rootProject.extra
+val appPackageName: String by rootProject.extra
 
 dependencies {
     implementation(projects.shared)
@@ -17,17 +17,17 @@ dependencies {
 }
 
 android {
-    namespace = "de.kitshn"
+    namespace = "com.jimenezgarciaca.recipes4android"
     compileSdk = 37
 
     defaultConfig {
-        minSdk = 24
+        minSdk = 26
         targetSdk = 36
 
-        applicationId = kitshnAndroidPackageName
+        applicationId = appPackageName
 
-        versionName = kitshnVersionName
-        versionCode = kitshnVersionCode
+        versionName = appVersionName
+        versionCode = appVersionCode
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
@@ -60,15 +60,9 @@ android {
 
     buildTypes {
         debug {
-            manifestPlaceholders["appIcon"] = "@mipmap/ic_debug_launcher"
-            manifestPlaceholders["appIconRound"] = "@mipmap/ic_debug_launcher_round"
-
             applicationIdSuffix = ".debug"
         }
         release {
-            manifestPlaceholders["appIcon"] = "@mipmap/ic_launcher"
-            manifestPlaceholders["appIconRound"] = "@mipmap/ic_launcher_round"
-
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(
@@ -78,10 +72,6 @@ android {
 
             if(releaseKeystore.exists()) signingConfig = signingConfigs["release"]
         }
-    }
-
-    buildFeatures {
-        buildConfig = true
     }
 
     androidResources {

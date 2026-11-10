@@ -1,15 +1,4 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">Recipes4Android</string>
-    <string name="common_import_recipe">Importar recetas</string>
-    <string name="shortcuts_new_instance_label_long">Crear una nueva instancia</string>
-    <string name="shortcuts_new_instance_label_short">Nueva instancia</string>
-    <string name="shortcuts_meal_plan_label_long">Abrir plan de comidas</string>
-    <string name="shortcuts_meal_plan_label_short">Plan de comidas</string>
-    <string name="shortcuts_shopping_label_long">Abrir compras</string>
-    <string name="shortcuts_shopping_label_short">Compras</string>
-    <string name="shortcuts_shopping_mode_label_long">Iniciar modo compras</string>
-    <string name="shortcuts_shopping_mode_label_short">Modo compras</string>
-    <string name="shortcuts_books_label_long">Abrir libros</string>
-    <string name="shortcuts_books_label_short">Libros</string>
 </resources>

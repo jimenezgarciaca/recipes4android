@@ -1,0 +1,153 @@
+package com.jimenezgarciaca.recipes4android.ui.route.main.subroute.settings
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Cloud
+import androidx.compose.material.icons.rounded.Info
+import androidx.compose.material.icons.rounded.Tune
+import androidx.compose.material3.CenterAlignedTopAppBar
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.ListItemDefaults
+import androidx.compose.material3.Text
+import androidx.compose.material3.TopAppBarDefaults
+import androidx.compose.material3.rememberTopAppBarState
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.mutableStateListOf
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.ui.unit.dp
+import com.jimenezgarciaca.recipes4android.model.SettingsBaseModel
+import com.jimenezgarciaca.recipes4android.model.SettingsDividerModel
+import com.jimenezgarciaca.recipes4android.model.SettingsItemModel
+import com.jimenezgarciaca.recipes4android.ui.component.settings.SettingsListItem
+import com.jimenezgarciaca.recipes4android.ui.component.settings.SettingsListItemPosition
+import com.jimenezgarciaca.recipes4android.ui.layout.AppListDetailPaneScaffold
+import com.jimenezgarciaca.recipes4android.ui.route.RouteParameters
+import com.jimenezgarciaca.recipes4android.ui.view.ViewParameters
+import com.jimenezgarciaca.recipes4android.ui.view.settings.ViewSettingsAbout
+import com.jimenezgarciaca.recipes4android.ui.view.settings.ViewSettingsBehavior
+import com.jimenezgarciaca.recipes4android.ui.view.settings.ViewSettingsServer
+import com.jimenezgarciaca.recipes4android.resources.Res
+import com.jimenezgarciaca.recipes4android.resources.navigation_settings
+import com.jimenezgarciaca.recipes4android.resources.settings_section_about_description
+import com.jimenezgarciaca.recipes4android.resources.settings_section_about_label
+import com.jimenezgarciaca.recipes4android.resources.settings_section_behavior_description
+import com.jimenezgarciaca.recipes4android.resources.settings_section_behavior_label
+import com.jimenezgarciaca.recipes4android.resources.settings_section_server_description
+import com.jimenezgarciaca.recipes4android.resources.settings_section_server_label
+import org.jetbrains.compose.resources.getString
+import org.jetbrains.compose.resources.stringResource
+
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
+@Composable
+fun RouteMainSubrouteSettings(
+    p: RouteParameters
+) {
+    val scrollBehavior = TopAppBarDefaults.pinnedScrollBehavior(rememberTopAppBarState())
+
+    val settingsModelList = remember {
+        mutableStateListOf<SettingsBaseModel>()
+    }
+
+    LaunchedEffect(Unit) {
+        settingsModelList.addAll(listOf(
+            SettingsItemModel(
+                position = SettingsListItemPosition.SINGULAR,
+                id = "SERVER",
+                icon = Icons.Rounded.Cloud,
+                contentDescription = getString(Res.string.settings_section_server_description),
+                label = getString(Res.string.settings_section_server_label),
+                description = getString(Res.string.settings_section_server_description),
+                content = { ViewSettingsServer(ViewParameters(p.vm, it)) }
+            ),
+            SettingsItemModel(
+                position = SettingsListItemPosition.SINGULAR,
+                id = "BEHAVIOR",
+                icon = Icons.Rounded.Tune,
+                contentDescription = getString(Res.string.settings_section_behavior_description),
+                label = getString(Res.string.settings_section_behavior_label),
+                description = getString(Res.string.settings_section_behavior_description),
+                content = { ViewSettingsBehavior(ViewParameters(p.vm, it)) }
+            ),
+            SettingsItemModel(
+                position = SettingsListItemPosition.SINGULAR,
+                id = "ABOUT",
+                icon = Icons.Rounded.Info,
+                contentDescription = getString(Res.string.settings_section_about_description),
+                label = getString(Res.string.settings_section_about_label),
+                description = getString(Res.string.settings_section_about_description),
+                content = { ViewSettingsAbout(ViewParameters(p.vm, it)) }
+            )
+        ))
+    }
+
+    AppListDetailPaneScaffold(
+        key = "RouteMainSubrouteSettings",
+        topBar = {
+            CenterAlignedTopAppBar(
+                title = { Text(stringResource(Res.string.navigation_settings)) },
+                colors = it,
+                scrollBehavior = scrollBehavior
+            )
+        },
+        listContent = { pv, selectedId, supportsMultiplePanes, _, select ->
+            Column(
+                Modifier.padding(pv)
+                    .fillMaxSize(),
+                verticalArrangement = Arrangement.SpaceBetween
+            ) {
+                LazyColumn(
+                    modifier = Modifier
+                        .weight(1f, true)
+                        .nestedScroll(scrollBehavior.nestedScrollConnection),
+                    contentPadding = PaddingValues(16.dp),
+                    verticalArrangement = Arrangement.spacedBy(ListItemDefaults.SegmentedGap)
+                ) {
+                    items(settingsModelList.size) { index ->
+                        val model = settingsModelList[index]
+
+                        if(model is SettingsDividerModel) {
+                            HorizontalDivider()
+                        } else if(model is SettingsItemModel) {
+                            SettingsListItem(
+                                position = model.position,
+                                icon = model.icon,
+                                contentDescription = model.contentDescription,
+                                label = { Text(model.label) },
+                                description = { Text(model.description) },
+                                alternativeColors = supportsMultiplePanes,
+                                selected = selectedId == model.id
+                            ) {
+                                select(model.id)
+                            }
+
+                            if(model.position == SettingsListItemPosition.SINGULAR || model.position == SettingsListItemPosition.BOTTOM) {
+                                Spacer(Modifier.height(16.dp))
+                            }
+                        }
+                    }
+                }
+
+            }
+        }
+    ) { selectedId, _, _, _, _, back ->
+        for(item in settingsModelList) {
+            if(item !is SettingsItemModel) continue
+            if(selectedId != item.id) continue
+
+            item.content(back)
+            break
+        }
+    }
+}

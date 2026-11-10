@@ -1,6 +1,6 @@
 enableFeaturePreview("TYPESAFE_PROJECT_ACCESSORS")
 
-rootProject.name = "kitshn"
+rootProject.name = "recipes4android"
 
 pluginManagement {
     repositories {

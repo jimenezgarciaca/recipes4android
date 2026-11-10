@@ -4,17 +4,19 @@ Cliente Android de solo consulta para [Tandoor Recipes](https://github.com/Tando
 
 ## Qué hace
 
+- Galería de recetas al estilo de Google Keep: tarjetas de texto en rejilla, sin imágenes, con los colores dinámicos del sistema (Material You) y la tipografía del sistema.
+
 - Buscador de recetas con los filtros de Tandoor (palabras clave, ingredientes, valoración, orden).
 
-- Ficha de receta con escalado de raciones, ingredientes, pasos, temporizadores y modo cocina paso a paso.
+- Ficha de receta con escalado de raciones, ingredientes, pasos, temporizadores y modo cocina paso a paso. No se descargan imágenes ni vídeos.
 
-- Favoritas, guardadas en un libro de recetas del servidor marcado con `#KTSHNFAV`. Es el mismo libro que usa kitshn, así que se comparten si se usan las dos apps.
+- Favoritas, guardadas en un libro de recetas del servidor marcado con `#KTSHNFAV` en la descripción. Se mantiene esa marca por compatibilidad con kitshn.
 
 - La pantalla no se bloquea mientras hay una receta o el modo cocina abiertos. No requiere permisos: usa `FLAG_KEEP_SCREEN_ON` de la ventana.
 
 ## Qué se ha eliminado respecto a kitshn
 
-Plan de comidas, lista de la compra y su base de datos local, libros de recetas (salvo favoritas), creación, edición, borrado e importación de recetas, importación con IA, selección múltiple, enlaces públicos y envoltorio de enlaces de kitshn, registro de cocinado y valoraciones, donaciones, informes de fallo (ACRA), inicio de sesión mediante navegador integrado y las versiones para iOS, escritorio y web.
+Plan de comidas, lista de la compra y su base de datos local, libros de recetas (salvo favoritas), creación, edición, borrado e importación de recetas, importación con IA, selección múltiple, enlaces públicos y envoltorio de enlaces de kitshn, registro de cocinado y valoraciones, donaciones, informes de fallo (ACRA), inicio de sesión mediante navegador integrado, pantallas de bienvenida, imágenes y vídeos, esquemas de color y fuentes propias, idiomas distintos de español e inglés, y las versiones para iOS, escritorio y web.
 
 ## Seguridad
 
@@ -52,7 +54,7 @@ Sin secretos de firma se genera la variante debug, firmada con una clave distint
 
 Con los secretos presentes el workflow compila la variante release, minificada y firmada.
 
-Compilación local: `./gradlew :androidApp:assembleDebug` (JDK 21 y Android SDK).
+Compilación local: `./gradlew :androidApp:assembleDebug` (JDK 21 y Android SDK). Requiere Android 8.0 (API 26) o superior.
 
 ## Licencia
 

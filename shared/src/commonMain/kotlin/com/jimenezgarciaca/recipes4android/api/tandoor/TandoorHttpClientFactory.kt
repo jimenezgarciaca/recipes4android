@@ -1,0 +1,9 @@
+package com.jimenezgarciaca.recipes4android.api.tandoor
+
+import io.ktor.client.HttpClient
+
+expect fun createTandoorHttpClient(
+    credentials: TandoorCredentials,
+    timeoutMillis: Long,
+    onCertificateRequested: () -> Unit,
+): HttpClient

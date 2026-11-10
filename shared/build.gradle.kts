@@ -12,9 +12,9 @@ plugins {
 }
 
 val prop: Properties by rootProject.extra
-val kitshnVersionName: String by rootProject.extra
-val kitshnVersionCode: Int by rootProject.extra
-val kitshnAndroidPackageName: String by rootProject.extra
+val appVersionName: String by rootProject.extra
+val appVersionCode: Int by rootProject.extra
+val appPackageName: String by rootProject.extra
 
 kotlin {
     compilerOptions {
@@ -24,9 +24,9 @@ kotlin {
     jvmToolchain(21)
 
     android {
-        namespace = "de.kitshn.shared"
+        namespace = "com.jimenezgarciaca.recipes4android.shared"
         compileSdk = 37
-        minSdk = 24
+        minSdk = 26
 
         androidResources.enable = true
 
@@ -71,9 +71,6 @@ kotlin {
 
             implementation(libs.kotlinx.serialization.json)
 
-            implementation(libs.coil)
-            implementation(libs.coil.network.ktor)
-
             implementation(libs.multiplatform.settings)
             implementation(libs.multiplatform.settings.no.arg)
             implementation(libs.multiplatform.settings.coroutines)
@@ -82,16 +79,12 @@ kotlin {
             implementation(libs.kotlinx.datetime)
             implementation(libs.human.readable)
 
-            implementation(libs.haze)
-
             implementation(libs.aboutlibraries.core)
             implementation(libs.aboutlibraries.compose.m3)
 
             implementation(libs.multiplatform.markdown.renderer)
             implementation(libs.multiplatform.markdown.renderer.m3)
-            implementation(libs.multiplatform.markdown.renderer.coil3)
 
-            implementation(libs.material.kolor)
             implementation(libs.compose.placeholder.material)
             implementation(libs.compose.placeholder)
             implementation(libs.uri.kmp)
@@ -113,10 +106,6 @@ kotlin {
                 implementation(libs.androidx.browser)
 
                 implementation(libs.androidx.ui.android)
-                implementation(libs.compose.video)
-                implementation(libs.androidx.media3.exoplayer)
-                implementation(libs.androidx.media3.session)
-                implementation(libs.androidx.media3.ui)
 
                 implementation(libs.material)
 
@@ -135,17 +124,23 @@ dependencies {
     androidRuntimeClasspath(libs.ui.tooling)
 }
 
+compose.resources {
+    packageOfResClass = "com.jimenezgarciaca.recipes4android.resources"
+}
+
 buildConfig {
+    packageName("com.jimenezgarciaca.recipes4android.shared")
+
     // build properties
-    buildConfigField("VERSION_NAME", kitshnVersionName)
-    buildConfigField("VERSION_CODE", kitshnVersionCode)
+    buildConfigField("VERSION_NAME", appVersionName)
+    buildConfigField("VERSION_CODE", appVersionCode)
 
-    buildConfigField("PACKAGE_VERSION_NAME", kitshnVersionName)
-    buildConfigField("PACKAGE_VERSION_CODE", kitshnVersionCode)
+    buildConfigField("PACKAGE_VERSION_NAME", appVersionName)
+    buildConfigField("PACKAGE_VERSION_CODE", appVersionCode)
 
-    buildConfigField("PACKAGE_ANDROID_NAME", kitshnAndroidPackageName)
+    buildConfigField("PACKAGE_ANDROID_NAME", appPackageName)
 
-    // kitshn.properties
+    // app.properties
     buildConfigField("ABOUT_GITHUB", prop.getProperty("about.github"))
     buildConfigField("ABOUT_UPSTREAM", prop.getProperty("about.upstream"))
 }
