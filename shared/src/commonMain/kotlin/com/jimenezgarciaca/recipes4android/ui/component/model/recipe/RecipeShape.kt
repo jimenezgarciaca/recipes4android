@@ -60,6 +60,7 @@ fun TandoorRecipeOverview.initial(): String =
 /**
  * Línea secundaria de una receta: tiempo total y hasta [maxKeywords] palabras clave.
  */
+@Composable
 fun TandoorRecipeOverview.metaLine(maxKeywords: Int = 2): String {
     val totalTime = working_time + waiting_time
     val keywordLabels = keywords
