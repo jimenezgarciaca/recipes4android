@@ -10,7 +10,11 @@ Cliente Android de solo consulta para [Tandoor Recipes](https://github.com/Tando
 
 - Buscador de recetas con los filtros de Tandoor (palabras clave, ingredientes, valoración, orden).
 
-- Ficha de receta con escalado de raciones, ingredientes, pasos, temporizadores y modo cocina paso a paso. No se descargan imágenes ni vídeos.
+- Ficha de receta con escalado de raciones, lista completa de ingredientes antes de los pasos, temporizadores y modo cocina paso a paso. No se descargan imágenes ni vídeos.
+
+- Modo cocina: se abre en el primer paso; deslizando hacia la derecha (desde el centro de la pantalla, no desde el borde, que es el gesto de atrás) aparece la página de ingredientes, también accesible desde el primer elemento del indicador inferior. Las casillas de ingredientes se comparten entre esa página y los pasos.
+
+- "Enviar a la compra": abre el menú Compartir con un mensaje para el bot de la lista de la compra, `+ 300 g espaguetis, 2 huevos, ajo`. Ajusta las cantidades a las raciones elegidas, omite encabezados, ingredientes marcados (lo que ya hay en casa) y alimentos con "ignorar en la lista de la compra" en Tandoor. Solo mantiene la cantidad con unidades de compra (g, kg, ml, l, latas, botes...) o sin unidad; con cucharadas, tazas, dientes, etc. apunta solo el producto.
 
 - Favoritas, guardadas en un libro de recetas del servidor marcado con `#KTSHNFAV` en la descripción. Se mantiene esa marca por compatibilidad con kitshn.
 

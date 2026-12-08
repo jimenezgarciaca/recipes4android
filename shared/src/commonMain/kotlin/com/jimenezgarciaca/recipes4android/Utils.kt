@@ -228,6 +228,10 @@ expect fun KeepScreenOn()
 @Composable
 expect fun launchWebsiteHandler(): (url: String) -> Unit
 
+/** Abre el menú Compartir del sistema con un texto. */
+@Composable
+expect fun shareTextHandler(): (text: String) -> Unit
+
 @Composable
 expect fun launchTimerHandler(
     vm: AppViewModel,

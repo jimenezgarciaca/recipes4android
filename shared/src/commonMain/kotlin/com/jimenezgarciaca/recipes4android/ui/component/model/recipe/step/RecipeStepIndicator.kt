@@ -16,6 +16,9 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.material3.Icon
+import androidx.compose.material.icons.automirrored.rounded.List
+import androidx.compose.material.icons.Icons
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -25,6 +28,9 @@ import androidx.compose.ui.unit.coerceAtLeast
 import androidx.compose.ui.unit.dp
 import com.jimenezgarciaca.recipes4android.api.tandoor.model.TandoorStep
 import com.jimenezgarciaca.recipes4android.ui.theme.Typography
+import com.jimenezgarciaca.recipes4android.resources.Res
+import com.jimenezgarciaca.recipes4android.resources.common_ingredients
+import org.jetbrains.compose.resources.stringResource
 
 @Composable
 fun RecipeStepIndicatorFinishItem(
@@ -152,17 +158,50 @@ fun RecipeStepIndicatorItem(
 }
 
 @Composable
+fun RecipeStepIndicatorIngredientsItem(
+    selected: Boolean,
+    width: Dp,
+    bottomPadding: Dp,
+    onClick: () -> Unit
+) {
+    RecipeStepIndicatorItem(
+        {
+            Box(
+                Modifier.fillMaxSize(),
+                contentAlignment = Alignment.Center
+            ) {
+                Icon(
+                    imageVector = Icons.AutoMirrored.Rounded.List,
+                    contentDescription = stringResource(Res.string.common_ingredients)
+                )
+            }
+        },
+        selected = selected,
+        modifier = Modifier.width(width),
+        bottomPadding = bottomPadding
+    ) {
+        onClick()
+    }
+}
+
+/**
+ * Indicador de páginas del modo cocina. Con [includeIngredientsIndicator], la página 0
+ * es la de ingredientes y los pasos empiezan en la 1.
+ */
+@Composable
 fun RecipeStepIndicator(
     steps: List<TandoorStep>,
     selected: Int,
     includeFinishIndicator: Boolean,
     bottomPadding: Dp,
+    includeIngredientsIndicator: Boolean = false,
     onClick: (item: Int) -> Unit
 ) {
     val lazyRowState = rememberLazyListState()
     LaunchedEffect(selected) { lazyRowState.animateScrollToItem(selected) }
 
-    val mCount = if(includeFinishIndicator) steps.size + 1 else steps.size
+    val offset = if(includeIngredientsIndicator) 1 else 0
+    val mCount = steps.size + offset + (if(includeFinishIndicator) 1 else 0)
 
     BoxWithConstraints {
         val minWidth = (this.maxWidth / mCount).coerceAtLeast(64.dp)
@@ -173,38 +212,49 @@ fun RecipeStepIndicator(
                 .fillMaxWidth(),
             state = lazyRowState
         ) {
+            if(includeIngredientsIndicator) item {
+                RecipeStepIndicatorIngredientsItem(
+                    selected = true,
+                    width = minWidth,
+                    bottomPadding = bottomPadding
+                ) {
+                    onClick(0)
+                }
+            }
+
             items(steps.size) {
                 val step = steps[it]
+                val page = it + offset
 
                 if(step.name.isNotBlank()) {
                     RecipeStepIndicatorTextItem(
                         text = step.name,
-                        selected = it <= selected,
+                        selected = page <= selected,
                         minWidth = minWidth,
                         maxWidth = if(minWidth > maxWidth) minWidth else maxWidth,
                         bottomPadding = bottomPadding
                     ) {
-                        onClick(it)
+                        onClick(page)
                     }
                 } else {
                     RecipeStepIndicatorIntItem(
                         item = it + 1,
-                        selected = it <= selected,
+                        selected = page <= selected,
                         width = minWidth,
                         bottomPadding = bottomPadding
                     ) {
-                        onClick(it)
+                        onClick(page)
                     }
                 }
             }
 
             if(includeFinishIndicator) item {
                 RecipeStepIndicatorFinishItem(
-                    selected = selected == steps.size,
+                    selected = selected == steps.size + offset,
                     width = minWidth,
                     bottomPadding = bottomPadding
                 ) {
-                    onClick(steps.size)
+                    onClick(steps.size + offset)
                 }
             }
         }

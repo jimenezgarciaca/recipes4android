@@ -12,7 +12,9 @@ data class TandoorFood(
     val url: String? = null,
     val recipe: TandoorFoodRecipe? = null,
     val full_name: String? = null,
-    val open_data_slug: String? = null
+    val open_data_slug: String? = null,
+    // marcado en Tandoor para no incluirlo en listas de la compra (sal, agua...)
+    val ignore_shopping: Boolean = false
 )
 
 @Serializable

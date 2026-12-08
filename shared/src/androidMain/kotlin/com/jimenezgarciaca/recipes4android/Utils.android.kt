@@ -91,6 +91,24 @@ actual fun KeepScreenOn() {
 }
 
 @Composable
+actual fun shareTextHandler(): (text: String) -> Unit {
+    val context = LocalContext.current
+
+    return { text ->
+        val send = Intent(Intent.ACTION_SEND).apply {
+            type = "text/plain"
+            putExtra(Intent.EXTRA_TEXT, text)
+        }
+
+        try {
+            context.startActivity(Intent.createChooser(send, null))
+        } catch(e: ActivityNotFoundException) {
+            Logger.e("Utils.android.kt", e)
+        }
+    }
+}
+
+@Composable
 actual fun launchWebsiteHandler(): (url: String) -> Unit {
     val context = LocalContext.current
 

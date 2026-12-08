@@ -24,8 +24,8 @@ val prop by extra(Properties().apply {
 val date by extra(LocalDate.now().toString())
 
 // Versión de la app
-val appVersionName by extra("1.2.3")
-val appVersionCode by extra(9)
+val appVersionName by extra("1.3.0")
+val appVersionCode by extra(10)
 
 val appPackageName by extra("com.jimenezgarciaca.recipes4android")
 

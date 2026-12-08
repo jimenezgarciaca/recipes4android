@@ -221,4 +221,5 @@
     <string name="home_suggestion_other">Another suggestion</string>
     <string name="recipe_is_favorite">Favorite</string>
     <string name="favorites_book_unavailable">Could not access the favorites recipe book on the server</string>
+    <string name="ingredients_send_to_shopping">Send to shopping list</string>
 </resources>

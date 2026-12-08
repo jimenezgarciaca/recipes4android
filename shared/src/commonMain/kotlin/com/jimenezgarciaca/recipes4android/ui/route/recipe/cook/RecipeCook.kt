@@ -16,7 +16,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -29,7 +28,6 @@ import androidx.savedstate.read
 import com.jimenezgarciaca.recipes4android.KeepScreenOn
 import com.jimenezgarciaca.recipes4android.api.tandoor.TandoorRequestState
 import com.jimenezgarciaca.recipes4android.api.tandoor.TandoorRequestStateState
-import com.jimenezgarciaca.recipes4android.api.tandoor.model.TandoorStep
 import com.jimenezgarciaca.recipes4android.api.tandoor.model.recipe.TandoorRecipe
 import com.jimenezgarciaca.recipes4android.handlePagerState
 import com.jimenezgarciaca.recipes4android.ui.component.buttons.BackButton
@@ -37,6 +35,7 @@ import com.jimenezgarciaca.recipes4android.ui.component.buttons.BackButtonType
 import com.jimenezgarciaca.recipes4android.ui.component.model.recipe.step.RecipeStepIndicator
 import com.jimenezgarciaca.recipes4android.ui.route.RouteParameters
 import com.jimenezgarciaca.recipes4android.ui.route.recipe.cook.page.RouteRecipeCookPageDone
+import com.jimenezgarciaca.recipes4android.ui.route.recipe.cook.page.RouteRecipeCookPageIngredients
 import com.jimenezgarciaca.recipes4android.ui.route.recipe.cook.page.RouteRecipeCookPageStep
 import com.jimenezgarciaca.recipes4android.ui.state.foreverRememberPagerState
 import kotlinx.coroutines.launch
@@ -81,14 +80,15 @@ fun RouteRecipeCook(
 
     val servingsFactor = servings / recipe!!.servings.toDouble()
 
-    val sortedSteps = remember { mutableStateListOf<TandoorStep>() }
-    LaunchedEffect(recipe) {
-        sortedSteps.clear()
-        sortedSteps.addAll(recipe!!.sortSteps())
-    }
+    val sortedSteps = remember(recipe) { recipe!!.sortSteps() }
+    val allIngredients = remember(sortedSteps) { sortedSteps.flatMap { it.ingredients } }
 
-    val pagerState =
-        foreverRememberPagerState(key = "RouteRecipeCook/pagerState/${recipe!!.id}") { sortedSteps.size + 1 }
+    // páginas: ingredientes, un paso por página y final. Se abre en el paso 1:
+    // deslizando hacia la derecha aparecen los ingredientes
+    val pagerState = foreverRememberPagerState(
+        key = "RouteRecipeCook/pagerState/${recipe!!.id}",
+        initialPage = 1
+    ) { sortedSteps.size + 2 }
 
     hapticFeedback.handlePagerState(pagerState)
 
@@ -126,22 +126,34 @@ fun RouteRecipeCook(
                 modifier = Modifier.weight(1f, true),
                 state = pagerState
             ) { index ->
-                if(index == (pagerState.pageCount - 1)) {
-                    RouteRecipeCookPageDone(
+                when(index) {
+                    0 -> RouteRecipeCookPageIngredients(
+                        topPadding = topPadding,
+                        recipe = recipe!!,
+                        ingredients = allIngredients,
+                        servings = servings.roundToInt(),
+                        servingsFactor = servingsFactor,
+                        showFractionalValues = ingredientsShowFractionalValues.value
+                    )
+
+                    pagerState.pageCount - 1 -> RouteRecipeCookPageDone(
                         topPadding = topPadding,
                         recipe = recipe!!,
                         servings = servings.roundToInt()
                     )
-                } else {
-                    val step = sortedSteps[index]
-                    RouteRecipeCookPageStep(
-                        topPadding = topPadding,
-                        vm = p.vm,
-                        recipe = recipe!!,
-                        step = step,
-                        servingsFactor = servingsFactor,
-                        showFractionalValues = ingredientsShowFractionalValues.value
-                    )
+
+                    else -> {
+                        val step = sortedSteps[index - 1]
+                        RouteRecipeCookPageStep(
+                            topPadding = topPadding,
+                            vm = p.vm,
+                            recipe = recipe!!,
+                            step = step,
+                            servingsFactor = servingsFactor,
+                            showFractionalValues = ingredientsShowFractionalValues.value,
+                            showIngredients = step.ingredients.size < allIngredients.size
+                        )
+                    }
                 }
             }
 
@@ -152,6 +164,7 @@ fun RouteRecipeCook(
                     steps = sortedSteps,
                     selected = pagerState.currentPage,
                     includeFinishIndicator = true,
+                    includeIngredientsIndicator = true,
                     bottomPadding = it.calculateBottomPadding()
                 ) {
                     coroutineScope.launch {

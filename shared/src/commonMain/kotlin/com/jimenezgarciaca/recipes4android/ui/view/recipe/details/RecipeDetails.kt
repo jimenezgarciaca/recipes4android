@@ -95,6 +95,7 @@ import com.jimenezgarciaca.recipes4android.ui.component.alert.FullSizeAlertPane
 import com.jimenezgarciaca.recipes4android.ui.component.buttons.BackButton
 import com.jimenezgarciaca.recipes4android.ui.component.icons.FiveStarIconRow
 import com.jimenezgarciaca.recipes4android.ui.component.model.ingredient.IngredientsList
+import com.jimenezgarciaca.recipes4android.ui.component.model.ingredient.SendToShoppingButton
 import com.jimenezgarciaca.recipes4android.ui.component.model.recipe.RecipeInfoBlob
 import com.jimenezgarciaca.recipes4android.ui.component.model.recipe.RecipePropertiesCard
 import com.jimenezgarciaca.recipes4android.ui.component.model.recipe.button.RecipeFavoriteButton
@@ -291,8 +292,6 @@ fun ViewRecipeDetails(
 
                 sortedAndMergedIngredientsList.add(ingredient)
             }
-
-            sortedIngredientsList.addAll(it.ingredients)
         }
 
         val delay = 400 - (Clock.System.now().toEpochMilliseconds() - beginLoading)
@@ -612,7 +611,9 @@ fun ViewRecipeDetails(
                         servingsValue = value
                     }
 
-                    if(recipe?.steps?.size != 1) Box(
+                    // lista completa siempre, también con un solo paso: los ingredientes
+                    // van antes que las instrucciones
+                    Box(
                         Modifier.padding(
                             start = 16.dp,
                             end = 16.dp,
@@ -643,6 +644,14 @@ fun ViewRecipeDetails(
                             }
                         )
                     }
+
+                    if(pageLoadingState == ErrorLoadingSuccessState.SUCCESS && sortedAndMergedIngredientsList.isNotEmpty()) SendToShoppingButton(
+                        modifier = Modifier
+                            .align(Alignment.End)
+                            .padding(start = 16.dp, end = 16.dp, bottom = 16.dp),
+                        ingredients = sortedAndMergedIngredientsList,
+                        scale = servingsFactor
+                    )
                 }
             }
 

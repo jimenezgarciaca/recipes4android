@@ -75,15 +75,15 @@ fun RecipeStepCard(
         colors = colors,
         onClick = { }
     ) {
-        @Composable
-        fun Instructions() {
-            val stepName = (step?.name ?: "").ifBlank {
-                stringResource(
-                    Res.string.common_step,
-                    stepIndex + 1
-                )
-            }
+        val stepName = (step?.name ?: "").ifBlank {
+            stringResource(
+                Res.string.common_step,
+                stepIndex + 1
+            )
+        }
 
+        @Composable
+        fun StepHeader() {
             Row(
                 Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween,
@@ -118,7 +118,10 @@ fun RecipeStepCard(
                     appendAction()
                 }
             }
+        }
 
+        @Composable
+        fun Instructions() {
             MarkdownRichTextWithTimerDetection(
                 modifier = Modifier
                     .padding(start = 16.dp, end = 16.dp, bottom = 16.dp)
@@ -135,38 +138,43 @@ fun RecipeStepCard(
         Column(
             columnModifier
         ) {
+            StepHeader()
+
             if(showIngredientsTable && step != null) {
                 var disableSideBySideLayout by remember { mutableStateOf(false) }
 
+                // ingredientes del paso antes que sus instrucciones (a la izquierda en
+                // pantallas anchas, encima en el móvil)
                 ResponsiveSideBySideLayout(
-                    rightMinWidth = 300.dp,
-                    rightMaxWidth = 500.dp,
                     leftMinWidth = 300.dp,
+                    leftMaxWidth = 500.dp,
+                    rightMinWidth = 300.dp,
                     disable = disableSideBySideLayout,
                     leftLayout = {
+                        Box(
+                            Modifier.padding(8.dp)
+                        ) {
+                            IngredientsList(
+                                list = step.ingredients,
+                                factor = servingsFactor,
+                                colors = ListItemDefaults.colors(
+                                    containerColor = MaterialTheme.colorScheme.surfaceContainerHigh
+                                ),
+                                onNotEnoughSpace = {
+                                    disableSideBySideLayout = true
+                                },
+                                enableTickingOff = enableTickingOff,
+                                showFractionalValues = showFractionalValues,
+                                onOpenRecipe = {
+                                    onOpenRecipeId(it.id)
+                                }
+                            )
+                        }
+                    },
+                    rightLayout = {
                         Instructions()
                     }
-                ) {
-                    Box(
-                        Modifier.padding(8.dp)
-                    ) {
-                        IngredientsList(
-                            list = step.ingredients,
-                            factor = servingsFactor,
-                            colors = ListItemDefaults.colors(
-                                containerColor = MaterialTheme.colorScheme.surfaceContainerHigh
-                            ),
-                            onNotEnoughSpace = {
-                                disableSideBySideLayout = true
-                            },
-                            enableTickingOff = enableTickingOff,
-                            showFractionalValues = showFractionalValues,
-                            onOpenRecipe = {
-                                onOpenRecipeId(it.id)
-                            }
-                        )
-                    }
-                }
+                )
             } else {
                 Instructions()
             }

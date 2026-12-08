@@ -135,4 +135,5 @@
     <string name="settings_section_server_mtls_remove_dialog_title">¿Quitar el certificado de cliente?</string>
     <string name="settings_section_server_mtls_remove_dialog_description">Se quitará el certificado de cliente y la conexión con el servidor dejará de usar TLS mutuo.</string>
     <string name="favorites_book_unavailable">No se pudo acceder al libro de favoritas del servidor</string>
+    <string name="ingredients_send_to_shopping">Enviar a la compra</string>
 </resources>

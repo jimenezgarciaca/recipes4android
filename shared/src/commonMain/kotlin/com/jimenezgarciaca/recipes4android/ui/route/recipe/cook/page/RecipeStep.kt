@@ -70,7 +70,9 @@ fun RouteRecipeCookPageStep(
     recipe: TandoorRecipe,
     step: TandoorStep,
     servingsFactor: Double,
-    showFractionalValues: Boolean
+    showFractionalValues: Boolean,
+    // false si el paso repite la página de ingredientes (receta de un solo paso)
+    showIngredients: Boolean = true
 ) {
     val coroutineScope = rememberCoroutineScope()
     val fetchRequestState = rememberTandoorRequestState()
@@ -191,7 +193,7 @@ fun RouteRecipeCookPageStep(
                 label = { Text(step.time.formatDuration()) }
             )
 
-            if(step.ingredients.isEmpty()) {
+            if(step.ingredients.isEmpty() || !showIngredients) {
                 if(step.step_recipe != null) RecipeStepRecipeLink(
                     modifier = Modifier
                         .fillMaxWidth()
