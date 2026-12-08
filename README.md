@@ -44,7 +44,7 @@ Se puede entrar con un token de API de Tandoor (empieza por `tda_`) o con usuari
 
 ## Compilación
 
-El APK se compila con GitHub Actions (`.github/workflows/android.yml`) en cada push a `main`. El resultado se publica como versión preliminar con la etiqueta `ultima` y como artefacto de la ejecución. El registro de la compilación queda en la rama `ci-log`.
+El APK se compila con GitHub Actions (`.github/workflows/android.yml`) en cada push a `main`. El resultado se publica como versión preliminar con la etiqueta `ultima` (no se suben artefactos de ejecución: cuentan para la cuota de almacenamiento de Actions de la cuenta). El registro de la compilación queda en la rama `ci-log`.
 
 Sin secretos de firma se genera la variante debug, firmada con una clave distinta en cada ejecución. Eso obliga a desinstalar antes de instalar una versión nueva. Para firmar siempre con la misma clave:
 
