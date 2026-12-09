@@ -44,9 +44,9 @@ Se puede entrar con un token de API de Tandoor (empieza por `tda_`) o con usuari
 
 ## Compilación
 
-El APK se compila con GitHub Actions (`.github/workflows/android.yml`) en cada push a `main`. El resultado se publica como versión preliminar con la etiqueta `ultima` (no se suben artefactos de ejecución: cuentan para la cuota de almacenamiento de Actions de la cuenta). El registro de la compilación queda en la rama `ci-log`.
+El APK se compila con GitHub Actions (`.github/workflows/android.yml`) en cada push a `main`. El resultado se publica como versión preliminar con la etiqueta `ultima` (no se suben artefactos de ejecución: cuentan para la cuota de almacenamiento de Actions de la cuenta).
 
-Sin secretos de firma se genera la variante debug, firmada con una clave distinta en cada ejecución. Eso obliga a desinstalar antes de instalar una versión nueva. Para firmar siempre con la misma clave:
+En `main` el workflow exige los secretos de firma y se detiene si faltan: no publica nunca un APK firmado con otra clave. Los pull requests solo compilan la variante debug, sin secretos y con permisos de lectura. Para crear la clave:
 
 1. Genera un almacén de claves:
 
@@ -58,7 +58,7 @@ Sin secretos de firma se genera la variante debug, firmada con una clave distint
 
 3. Crea en GitHub (Settings > Secrets and variables > Actions) los secretos `SIGNING_KEYSTORE_BASE64` (contenido de `release.jks.b64`), `SIGNING_STORE_PASSWORD`, `SIGNING_KEY_ALIAS` y `SIGNING_KEY_PASSWORD`.
 
-Con los secretos presentes el workflow compila la variante release, minificada y firmada.
+Guarda `release.jks` y sus contraseñas fuera del repositorio. Con los secretos presentes el workflow compila la variante release, minificada y firmada.
 
 Compilación local: `./gradlew :androidApp:assembleDebug` (JDK 21 y Android SDK). Requiere Android 8.0 (API 26) o superior.
 

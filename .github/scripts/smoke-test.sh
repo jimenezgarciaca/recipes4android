@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
 # Prueba de arranque: instala el APK en el emulador, abre la app y comprueba
-# que sigue en ejecución. Deja capturas y registros en /tmp/ci-log.
+# que sigue en ejecución. Deja capturas y registros en /tmp/smoke.
 set -u
 
 VARIANT="${VARIANT:-debug}"
-OUT=/tmp/ci-log
+OUT=/tmp/smoke
 mkdir -p "$OUT"
 
 APK=$(ls androidApp/build/outputs/apk/"$VARIANT"/*.apk | head -1)

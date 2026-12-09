@@ -2,7 +2,7 @@
 # Arranca un emulador Android 14 sin ventana y ejecuta la prueba de arranque.
 # Escribe "result=ok|crash|infra" en GITHUB_OUTPUT.
 set -u
-OUT=/tmp/ci-log
+OUT=/tmp/smoke
 mkdir -p "$OUT"
 LOG="$OUT/emulator-setup.txt"
 

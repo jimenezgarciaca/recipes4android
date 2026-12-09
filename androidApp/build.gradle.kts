@@ -44,16 +44,18 @@ android {
         includeInBundle = false
     }
 
-    // Firma de la variante release: el workflow de GitHub Actions escribe
-    // release.jks a partir de los secretos del repositorio.
-    val releaseKeystore = file("release.jks")
+    // Firma de la variante release: el workflow de GitHub Actions deja la clave
+    // de los secretos en un temporal del runner (SIGNING_KEYSTORE_PATH).
+    // En local se puede usar androidApp/release.jks, que git ignora.
+    val releaseKeystore = System.getenv("SIGNING_KEYSTORE_PATH")?.let { file(it) } ?: file("release.jks")
 
     signingConfigs {
         create("release") {
             storeFile = releaseKeystore
             storePassword = System.getenv("SIGNING_STORE_PASSWORD")
             keyAlias = System.getenv("SIGNING_KEY_ALIAS")
-            keyPassword = System.getenv("SIGNING_KEY_PASSWORD")
+            keyPassword = System.getenv("SIGNING_KEY_PASSWORD")?.takeIf { it.isNotEmpty() }
+                ?: System.getenv("SIGNING_STORE_PASSWORD")
         }
     }
 
