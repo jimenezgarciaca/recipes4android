@@ -2,7 +2,7 @@
 compose-placeholder = "1.0.12"
 humanReadable = "1.13.1"
 kotlin = "2.4.20"
-compose = "1.12.0"
+compose = "1.13.0"
 compose-material3 = "1.12.0-alpha03"
 compose-material3-adaptive = "1.3.0-beta02"
 agp = "9.2.1"
