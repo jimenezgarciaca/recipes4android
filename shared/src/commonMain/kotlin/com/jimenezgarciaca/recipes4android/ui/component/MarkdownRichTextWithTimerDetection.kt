@@ -24,6 +24,8 @@ import androidx.compose.ui.unit.isSpecified
 import androidx.compose.ui.unit.sp
 import com.mikepenz.markdown.m3.Markdown
 import com.mikepenz.markdown.m3.markdownTypography
+import com.mikepenz.markdown.model.markdownAnnotator
+import com.mikepenz.markdown.model.markdownAnnotatorConfig
 import com.jimenezgarciaca.recipes4android.time.TimerDetectionDefs
 import com.jimenezgarciaca.recipes4android.time.detectTimers
 import com.jimenezgarciaca.recipes4android.resources.Res
@@ -125,6 +127,8 @@ fun MarkdownRichTextWithTimerDetection(
             Markdown(
                 modifier = modifier,
                 content = md,
+                // Tandoor guarda los pasos con saltos de línea sencillos, que en Markdown se unirían.
+                annotator = markdownAnnotator(config = markdownAnnotatorConfig(eolAsNewLine = true)),
                 typography = markdownTypography(
                     text = bodyLarge,
                     paragraph = bodyLarge,
